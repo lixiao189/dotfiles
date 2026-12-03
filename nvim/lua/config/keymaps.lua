@@ -36,6 +36,11 @@ map({ "i", "n", "s" }, "<esc>", function()
   if vim.snippet.active() then
     vim.snippet.stop()
   end
+  -- Same as VS Code: <esc> dismisses the inline Copilot suggestion.
+  local suggestion = package.loaded["copilot.suggestion"]
+  if suggestion and suggestion.is_visible() then
+    suggestion.dismiss()
+  end
   return "<esc>"
 end, { expr = true, desc = "Escape and Clear hlsearch" })
 map(

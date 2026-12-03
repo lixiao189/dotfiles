@@ -25,7 +25,24 @@ return {
       ["<C-n>"] = { "select_next", "fallback" },
       ["<C-p>"] = { "select_prev", "fallback" },
       ["<CR>"] = { "accept", "fallback" }, -- Fall through to mini.pairs.
-      ["<Tab>"] = { "accept", "snippet_forward", "fallback" },
+      -- VS Code order: accept the Copilot ghost text, else the menu item, else indent.
+      ["<Tab>"] = {
+        function()
+          -- Placeholders win over ghost text, otherwise snippets become unusable.
+          if vim.snippet.active({ direction = 1 }) then
+            return false
+          end
+          local suggestion = package.loaded["copilot.suggestion"]
+          if suggestion and suggestion.is_visible() then
+            suggestion.accept()
+            return true
+          end
+          return false
+        end,
+        "accept",
+        "snippet_forward",
+        "fallback",
+      },
     },
     sources = {
       default = { "lsp", "path", "buffer" },
