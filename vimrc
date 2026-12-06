@@ -184,6 +184,12 @@ highlight StatusLine ctermbg=NONE guibg=NONE
 highlight StatusLineNC ctermbg=NONE guibg=NONE
 highlight TabLine ctermbg=NONE guibg=NONE
 highlight TabLineFill ctermbg=NONE guibg=NONE
+" Replace xcode's solid blue MatchParen fill so the cursor stays visible on brackets.
+if &background ==# 'light'
+  highlight MatchParen guifg=#0f68a0 guibg=#e5e5ea gui=bold,underline cterm=bold,underline
+else
+  highlight MatchParen guifg=#ffa14f guibg=#414453 gui=bold,underline cterm=bold,underline
+endif
 set laststatus=2
 set noshowmode
 set showtabline=2
