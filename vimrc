@@ -7,7 +7,7 @@ endif
 
 " Plugins
 call plug#begin()
-Plug 'catppuccin/vim', { 'as': 'catppuccin' }
+Plug 'lunacookies/vim-colors-xcode'
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
 Plug 'vim-airline/vim-airline'
@@ -163,19 +163,17 @@ let g:EasyMotion_do_mapping = 0
 nmap <S-s> <Plug>(easymotion-sn)
 
 " UI
-" Same palette as Ghostty: Latte in a light terminal, Mocha in a dark one.
+" Same palette as Ghostty: Xcode Light in a light terminal, Xcode Dark in a dark one.
 " Editor background stays transparent so the terminal opacity shows through.
 let g:airline_symbols_ascii = 1
 let g:airline#extensions#tabline#enabled = 1
-let g:airline_theme = 'catppuccin'
+let g:airline_theme = 'xcode'
 set termguicolors
 set background=dark
-let g:catppuccin_flavour = 'mocha'
 if $COLORFGBG =~# '^\d\{1,3\};15$'
   set background=light
-  let g:catppuccin_flavour = 'latte'
 endif
-silent! colorscheme catppuccin
+silent! colorscheme xcode
 highlight Normal ctermbg=NONE guibg=NONE
 highlight NonText ctermbg=NONE guibg=NONE
 highlight LineNr ctermbg=NONE guibg=NONE

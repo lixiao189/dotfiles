@@ -32,7 +32,7 @@ return {
       persist_mode = true,
       close_on_exit = false,
       shade_terminals = false,
-      float_opts = { border = "single" },
+      float_opts = { border = "rounded" },
     },
   },
 }

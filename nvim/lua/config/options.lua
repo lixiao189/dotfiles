@@ -64,7 +64,7 @@ opt.laststatus = 3
 opt.linebreak = true
 opt.mouse = "a"
 opt.number = true
-opt.pumborder = "single" -- completion popup gets its own border ('winborder' does not apply)
+opt.pumborder = "rounded" -- completion popup gets its own border ('winborder' does not apply)
 opt.pumheight = 10
 opt.pummaxwidth = 60
 opt.relativenumber = true
@@ -92,7 +92,7 @@ opt.undolevels = 10000
 opt.updatetime = 200
 opt.virtualedit = "block"
 opt.wildmode = "longest:full,full"
-opt.winborder = "single"
+opt.winborder = "rounded"
 opt.winminwidth = 5
 opt.wrap = false
 

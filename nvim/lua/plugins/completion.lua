@@ -68,7 +68,7 @@ return {
       list = { selection = { preselect = true, auto_insert = false } },
       accept = { auto_brackets = { enabled = false } },
       menu = {
-        border = "single",
+        border = "rounded",
         winhighlight = "Normal:Pmenu,FloatBorder:PmenuBorder,CursorLine:PmenuSel,Search:None",
         draw = {
           components = {
@@ -95,7 +95,7 @@ return {
       documentation = {
         auto_show = false,
         window = {
-          border = "single",
+          border = "rounded",
           winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder,Search:None",
         },
       },

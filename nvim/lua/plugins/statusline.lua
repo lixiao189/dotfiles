@@ -288,40 +288,44 @@ return {
       },
     })
 
-    local function set_highlights()
-      local ok, palettes = pcall(require, "catppuccin.palettes")
-      if not ok or not (vim.g.colors_name or ""):find("^catppuccin") then
-        return
+    local function hl_fg(...)
+      for i = 1, select("#", ...) do
+        local hl_def = vim.api.nvim_get_hl(0, { name = select(i, ...), link = false })
+        if hl_def and hl_def.fg then
+          return hl_def.fg
+        end
       end
-      local c = palettes.get_palette()
+    end
+
+    local function set_highlights()
       local bar = "NONE" -- let the terminal's translucent background show through
       local set = vim.api.nvim_set_hl
-      set(0, "StatusLine", { fg = c.text, bg = bar })
-      set(0, "StatusLineNC", { fg = c.overlay0, bg = bar })
+      set(0, "StatusLine", { fg = hl_fg("Normal"), bg = bar })
+      set(0, "StatusLineNC", { fg = hl_fg("Comment"), bg = bar })
       for name, color in pairs({
-        Normal = c.blue,
-        Insert = c.green,
-        Visual = c.mauve,
-        Replace = c.red,
-        Command = c.peach,
-        Terminal = c.teal,
+        Normal = hl_fg("Function", "Identifier"),
+        Insert = hl_fg("Added", "DiagnosticOk", "String"),
+        Visual = hl_fg("Statement", "Keyword"),
+        Replace = hl_fg("DiagnosticError", "ErrorMsg"),
+        Command = hl_fg("DiagnosticWarn", "Constant"),
+        Terminal = hl_fg("Type", "Special"),
       }) do
         set(0, "StlMode" .. name, { fg = color, bg = bar, bold = true })
       end
-      set(0, "StlBranch", { fg = c.mauve, bg = bar, bold = true })
-      set(0, "StlAdded", { fg = c.green, bg = bar })
-      set(0, "StlChanged", { fg = c.yellow, bg = bar })
-      set(0, "StlRemoved", { fg = c.red, bg = bar })
-      set(0, "StlDir", { fg = c.overlay1, bg = bar })
-      set(0, "StlFile", { fg = c.text, bg = bar, bold = true })
-      set(0, "StlModified", { fg = c.peach, bg = bar })
-      set(0, "StlMuted", { fg = c.overlay1, bg = bar })
-      set(0, "StlDiagnosticError", { fg = c.red, bg = bar })
-      set(0, "StlDiagnosticWarn", { fg = c.yellow, bg = bar })
-      set(0, "StlDiagnosticInfo", { fg = c.sky, bg = bar })
-      set(0, "StlDiagnosticHint", { fg = c.teal, bg = bar })
-      set(0, "StlProgress", { fg = c.sapphire, bg = bar })
-      set(0, "StlExplorerHeader", { fg = c.subtext0, bold = true })
+      set(0, "StlBranch", { fg = hl_fg("Statement", "Special"), bg = bar, bold = true })
+      set(0, "StlAdded", { fg = hl_fg("Added", "GitSignsAdd", "DiagnosticOk", "String"), bg = bar })
+      set(0, "StlChanged", { fg = hl_fg("Changed", "GitSignsChange", "DiagnosticWarn", "Constant"), bg = bar })
+      set(0, "StlRemoved", { fg = hl_fg("Removed", "GitSignsDelete", "DiagnosticError", "ErrorMsg"), bg = bar })
+      set(0, "StlDir", { fg = hl_fg("Comment"), bg = bar })
+      set(0, "StlFile", { fg = hl_fg("Normal"), bg = bar, bold = true })
+      set(0, "StlModified", { fg = hl_fg("DiagnosticWarn", "Constant"), bg = bar })
+      set(0, "StlMuted", { fg = hl_fg("Comment"), bg = bar })
+      set(0, "StlDiagnosticError", { fg = hl_fg("DiagnosticError", "ErrorMsg"), bg = bar })
+      set(0, "StlDiagnosticWarn", { fg = hl_fg("DiagnosticWarn", "WarningMsg"), bg = bar })
+      set(0, "StlDiagnosticInfo", { fg = hl_fg("DiagnosticInfo", "Function"), bg = bar })
+      set(0, "StlDiagnosticHint", { fg = hl_fg("DiagnosticHint", "Type"), bg = bar })
+      set(0, "StlProgress", { fg = hl_fg("DiagnosticInfo", "Function"), bg = bar })
+      set(0, "StlExplorerHeader", { fg = hl_fg("Title", "Normal"), bold = true })
     end
 
     set_highlights()

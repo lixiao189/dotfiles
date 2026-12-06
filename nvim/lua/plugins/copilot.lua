@@ -27,16 +27,19 @@ return {
   config = function(_, opts)
     require("copilot").setup(opts)
 
-    local ok, palette = pcall(function()
-      return require("catppuccin.palettes").get_palette()
-    end)
-    if ok then
-      vim.api.nvim_set_hl(0, "CopilotSuggestion", { fg = palette.overlay0, italic = false })
-      vim.api.nvim_set_hl(0, "CopilotAnnotation", { fg = palette.blue })
+    local group = vim.api.nvim_create_augroup("config_copilot_suggestion", { clear = true })
+
+    local function set_highlights()
+      vim.api.nvim_set_hl(0, "CopilotSuggestion", { link = "Comment" })
+      vim.api.nvim_set_hl(0, "CopilotAnnotation", { link = "Function" })
     end
+    set_highlights()
+    vim.api.nvim_create_autocmd("ColorScheme", {
+      group = group,
+      callback = set_highlights,
+    })
 
     -- blink.cmp draws its own menu, so copilot cannot notice it via `pumvisible()`.
-    local group = vim.api.nvim_create_augroup("config_copilot_suggestion", { clear = true })
     vim.api.nvim_create_autocmd("User", {
       group = group,
       pattern = "BlinkCmpMenuOpen",

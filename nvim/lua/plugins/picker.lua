@@ -170,7 +170,7 @@ return {
     "stevearc/dressing.nvim",
     lazy = false,
     opts = {
-      input = { border = "single", win_options = { winblend = 0 } },
+      input = { border = "rounded", win_options = { winblend = 0 } },
       select = { backend = { "builtin" }, builtin = { show_numbers = false } },
     },
   },

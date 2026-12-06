@@ -160,7 +160,7 @@ return {
     opts = {
       preset = "helix",
       delay = 300,
-      win = { border = "single" },
+      win = { border = "rounded" },
       spec = {
         { "<Leader><Tab>", group = "tabs" },
         { "<Leader>a", group = "ai", mode = { "n", "x" } },

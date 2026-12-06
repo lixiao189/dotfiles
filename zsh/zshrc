@@ -62,6 +62,27 @@ bindkey -M menuselect '^[[Z' reverse-menu-complete
 # Deferred (turbo): loads right after the first prompt is drawn.
 zinit ice wait lucid atload'_zsh_autosuggest_start'
 zinit light zsh-users/zsh-autosuggestions
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
+typeset -gA ZSH_HIGHLIGHT_STYLES=(
+  [reserved-word]='fg=magenta,bold'
+  [precommand]='fg=magenta,bold'
+  [builtin]='fg=blue,bold'
+  [alias]='fg=blue,bold'
+  [function]='fg=blue,bold'
+  [command]='fg=green,bold'
+  [hashed-command]='fg=green,bold'
+  [unknown-token]='fg=red,bold'
+  [commandseparator]='fg=magenta'
+  [redirection]='fg=magenta'
+  [single-quoted-argument]='fg=red'
+  [double-quoted-argument]='fg=red'
+  [dollar-quoted-argument]='fg=red'
+  [single-hyphen-option]='fg=cyan'
+  [double-hyphen-option]='fg=cyan'
+  [path]='fg=default,underline'
+  [comment]='fg=8'
+)
+
 zinit ice wait lucid
 zinit light zsh-users/zsh-syntax-highlighting   # keep last
 

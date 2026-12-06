@@ -1,118 +1,66 @@
 return {
   {
-    "catppuccin/nvim",
-    name = "catppuccin",
+    "lunacookies/vim-colors-xcode",
     lazy = false,
     priority = 1000,
+    config = function()
+      local function apply_macos_tweaks()
+        for _, group in ipairs({ "WinSeparator", "FloatBorder", "PmenuBorder", "NeoTreeWinSeparator" }) do
+          vim.api.nvim_set_hl(0, group, { link = "LineNr" })
+        end
+      end
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("config_xcode_tweaks", { clear = true }),
+        pattern = "xcode*",
+        callback = apply_macos_tweaks,
+      })
+      vim.cmd.colorscheme("xcode")
+    end,
+  },
+  {
+    "xiyaowong/transparent.nvim",
+    lazy = false,
+    priority = 900,
     opts = {
-      transparent_background = true,
-      float = { transparent = true, solid = false },
-      term_colors = true,
-      integrations = { indent_blankline = { scope_color = "overlay2" } },
-      custom_highlights = function(c)
-        local none = c.none
-        return {
-          FloatBorder = { fg = c.surface2, bg = none },
-          FloatTitle = { fg = c.subtext1, bg = none, style = { "bold" } },
-          FloatFooter = { fg = c.overlay1, bg = none },
-          Pmenu = { fg = c.overlay2, bg = none },
-          PmenuBorder = { fg = c.surface2, bg = none },
-          PmenuKind = { fg = c.blue, bg = none },
-          PmenuExtra = { fg = c.overlay1, bg = none },
-          PmenuSbar = { bg = none },
-          PmenuThumb = { bg = c.surface1 },
-          CmpItemMenu = { fg = c.overlay1 },
-          WinSeparator = { fg = c.surface0 },
-          FzfLuaNormal = { fg = c.text, bg = none },
-          FzfLuaBorder = { fg = c.surface2, bg = none },
-          FzfLuaTitle = { fg = c.subtext1, bg = none, style = { "bold" } },
-          FzfLuaTitleFlags = { fg = c.overlay1, bg = none },
-          FzfLuaPreviewNormal = { fg = c.text, bg = none },
-          FzfLuaPreviewBorder = { fg = c.surface2, bg = none },
-          FzfLuaPreviewTitle = { fg = c.subtext1, bg = none, style = { "bold" } },
-          FzfLuaCursorLine = { bg = c.surface0 },
-          FzfLuaCursorLineNr = { fg = c.overlay1, bg = none },
-          FzfLuaSearch = { fg = c.blue, style = { "bold" } },
-          FzfLuaDirIcon = { fg = c.blue },
-          FzfLuaDirPart = { fg = c.overlay1 },
-          FzfLuaHeaderBind = { fg = c.mauve },
-          FzfLuaHeaderText = { fg = c.overlay2 },
-          FzfLuaScrollBorderFull = { fg = c.surface2, bg = none },
-          FzfLuaFzfNormal = { fg = c.text, bg = none },
-          FzfLuaFzfCursorLine = { bg = c.surface0 },
-          FzfLuaFzfMatch = { fg = c.blue, style = { "bold" } },
-          FzfLuaFzfBorder = { fg = c.surface2, bg = none },
-          FzfLuaFzfScrollbar = { fg = c.surface2, bg = none },
-          FzfLuaFzfSeparator = { fg = c.surface1, bg = none },
-          FzfLuaFzfGutter = { bg = none },
-          FzfLuaFzfHeader = { fg = c.overlay2, bg = none },
-          FzfLuaFzfInfo = { fg = c.overlay1, bg = none },
-          FzfLuaFzfPointer = { fg = c.blue, bg = none },
-          FzfLuaFzfMarker = { fg = c.green, bg = none },
-          FzfLuaFzfSpinner = { fg = c.blue, bg = none },
-          FzfLuaFzfPrompt = { fg = c.blue, bg = none },
-          FzfLuaFzfQuery = { fg = c.text, bg = none },
-          NeoTreeNormal = { bg = none },
-          NeoTreeNormalNC = { bg = none },
-          NeoTreeWinSeparator = { fg = c.surface0, bg = none },
-          NeoTreeRootName = { fg = c.subtext1, style = { "bold" } },
-          NeoTreeDirectoryName = { fg = c.blue },
-          NeoTreeDirectoryIcon = { fg = c.blue },
-          NeoTreeIndentMarker = { fg = c.surface1 },
-          NeoTreeExpander = { fg = c.overlay1 },
-          NeoTreeGitModified = { fg = c.peach },
-          NeoTreeGitStaged = { fg = c.green },
-          NeoTreeGitUntracked = { fg = c.yellow },
-          NeoTreeGitDeleted = { fg = c.red },
-          DashboardHeader = { fg = c.blue, style = { "bold" } },
-          DashboardIcon = { fg = c.blue },
-          DashboardDesc = { fg = c.subtext1 },
-          DashboardKey = { fg = c.blue },
-          DashboardShortCut = { fg = c.overlay1 },
-          DashboardFooter = { fg = c.overlay1 },
-          NotifyBackground = { link = "NormalFloat" },
-          NotifyERRORBorder = { fg = c.red },
-          NotifyWARNBorder = { fg = c.yellow },
-          NotifyINFOBorder = { fg = c.blue },
-          NotifyDEBUGBorder = { fg = c.overlay1 },
-          NotifyTRACEBorder = { fg = c.mauve },
-          WhichKeyNormal = { bg = none },
-          WhichKeyBorder = { link = "FloatBorder" },
-          WhichKeyTitle = { link = "FloatTitle" },
-          WhichKeySeparator = { fg = c.surface2 },
-          MiniTablineFill = { bg = none },
-          MiniTablineCurrent = { fg = c.text, bg = none, style = { "bold" } },
-          MiniTablineVisible = { fg = c.subtext0, bg = none },
-          MiniTablineHidden = { fg = c.overlay1, bg = none },
-          MiniTablineModifiedCurrent = { fg = c.peach, bg = none, style = { "bold" } },
-          MiniTablineModifiedVisible = { fg = c.peach, bg = none },
-          MiniTablineModifiedHidden = { fg = c.peach, bg = none },
-          MiniTablineTabpagesection = { fg = c.overlay1, bg = none },
-        }
-      end,
-      lsp_styles = {
-        underlines = {
-          errors = { "undercurl" },
-          hints = { "undercurl" },
-          warnings = { "undercurl" },
-          information = { "undercurl" },
-        },
+      extra_groups = {
+        "NormalFloat",
+        "FloatBorder",
+        "FloatTitle",
+        "FloatFooter",
+        "Pmenu",
+        "PmenuBorder",
+        "PmenuSbar",
+        "WinSeparator",
+        "FzfLuaNormal",
+        "FzfLuaBorder",
+        "FzfLuaTitle",
+        "FzfLuaPreviewNormal",
+        "FzfLuaPreviewBorder",
+        "FzfLuaPreviewTitle",
+        "FzfLuaFzfNormal",
+        "FzfLuaFzfBorder",
+        "FzfLuaFzfGutter",
+        "FzfLuaFzfHeader",
+        "FzfLuaFzfInfo",
+        "FzfLuaFzfPrompt",
+        "FzfLuaFzfQuery",
+        "FzfLuaFzfPointer",
+        "FzfLuaFzfMarker",
+        "FzfLuaFzfSpinner",
+        "FzfLuaFzfScrollbar",
+        "FzfLuaFzfSeparator",
       },
+      exclude_groups = { "CursorLine" },
     },
     config = function(_, opts)
-      require("catppuccin").setup(opts)
-      local function apply_colorscheme()
-        vim.cmd.colorscheme(vim.o.background == "light" and "catppuccin-latte" or "catppuccin-mocha")
+      local transparent = require("transparent")
+      transparent.setup(opts)
+      transparent.clear_prefix("NeoTree")
+      transparent.clear_prefix("MiniTabline")
+      transparent.clear_prefix("WhichKey")
+      if not vim.g.transparent_enabled then
+        transparent.toggle(true)
       end
-      apply_colorscheme()
-      vim.api.nvim_create_autocmd("OptionSet", {
-        pattern = "background",
-        callback = function()
-          if vim.g.colors_name and vim.g.colors_name:find("^catppuccin") then
-            apply_colorscheme()
-          end
-        end,
-      })
     end,
   },
   {

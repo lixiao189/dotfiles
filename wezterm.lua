@@ -3,33 +3,33 @@ local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 local act = wezterm.action
 
-local FONT = "Maple Mono NF CN"
+local FONT_FAMILY = "SF Mono"
 
 -- Re-evaluated on appearance changes. The mux server has no GUI to ask, so it falls back to dark.
 local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"
 local dark = appearance:find("Dark") ~= nil
 
-local MOCHA = {
-	mantle = "#181825",
-	surface0 = "#313244",
-	surface1 = "#45475a",
-	text = "#cdd6f4",
-	subtext = "#a6adc8",
-	overlay = "#6c7086",
-	peach = "#fab387",
+local XCODE_DARK = {
+	mantle = "#1f1f24",
+	surface0 = "#292a30",
+	surface1 = "#414453",
+	text = "#dfdfe0",
+	subtext = "#a6a8ad",
+	overlay = "#7f8c98",
+	accent = "#ffa14f",
 }
 
-local LATTE = {
-	mantle = "#e6e9ef",
-	surface0 = "#ccd0da",
-	surface1 = "#bcc0cc",
-	text = "#4c4f69",
-	subtext = "#6c6f85",
-	overlay = "#9ca0b0",
-	peach = "#fe640b",
+local XCODE_LIGHT = {
+	mantle = "#f2f2f7",
+	surface0 = "#e5e5ea",
+	surface1 = "#d1d1d6",
+	text = "#262626",
+	subtext = "#636366",
+	overlay = "#8a99a6",
+	accent = "#0f68a0",
 }
 
-local p = dark and MOCHA or LATTE
+local p = dark and XCODE_DARK or XCODE_LIGHT
 
 -- Performance
 -- WebGpu is Metal on macOS; the OpenGL default is deprecated by Apple.
@@ -39,13 +39,13 @@ config.animation_fps = 1
 config.unicode_version = 15
 
 -- Font
-config.font = wezterm.font(FONT)
-config.font_size = 14
-config.line_height = 1.05
+config.font = wezterm.font_with_fallback({ FONT_FAMILY, "Symbols Nerd Font Mono", "PingFang SC" })
+config.font_size = 13
+config.line_height = 1.25
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
 
 -- Theme
-config.color_scheme = dark and "Catppuccin Mocha" or "Catppuccin Latte"
+config.color_scheme = dark and "Xcode Dark" or "Xcode Light"
 config.command_palette_bg_color = p.mantle
 config.command_palette_fg_color = p.text
 config.command_palette_font_size = config.font_size
@@ -54,7 +54,7 @@ config.char_select_fg_color = p.text
 config.char_select_font_size = config.font_size
 config.colors = {
 	split = p.surface1,
-	compose_cursor = p.peach,
+	compose_cursor = p.accent,
 	-- Fancy tab bar paints each tab bg twice, so translucent colors stack unevenly.
 	tab_bar = {
 		background = p.mantle,
@@ -77,7 +77,7 @@ config.window_padding = { left = 12, right = 12, top = 8, bottom = 8 }
 -- Opacity < 1 normally turns the window shadow off; this flag forces it back on.
 config.window_decorations = "TITLE|RESIZE|MACOS_FORCE_ENABLE_SHADOW"
 config.window_frame = {
-	font = wezterm.font({ family = FONT, weight = "Medium" }),
+	font = wezterm.font_with_fallback({ { family = FONT_FAMILY, weight = "Medium" }, "PingFang SC" }),
 	font_size = 12,
 	-- Painted again on nested groups, so any alpha stacks into darker blocks.
 	active_titlebar_bg = p.mantle,

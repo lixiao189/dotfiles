@@ -2,27 +2,33 @@
 # Theme preview: ghostty +list-themes
 
 # Theme
-theme = light:Catppuccin Latte,dark:Catppuccin Mocha
-background-opacity = 0.94
-background-blur = true
+theme = light:Xcode Light,dark:Xcode Dark
+background-opacity = 0.90
+background-blur = macos-glass-regular
 background-opacity-cells = true
 unfocused-split-opacity = 0.85
 minimum-contrast = 1.1
 
 # Font
-font-family = Maple Mono NF CN
-font-size = 14
-adjust-cell-height = 15%
+font-family = SF Mono
+font-family = Symbols Nerd Font Mono
+font-family = PingFang SC
+font-style = Regular
+font-style-bold = Semibold
+font-style-italic = Regular Italic
+font-style-bold-italic = Semibold Italic
+font-size = 13
+adjust-cell-height = 25%
 
 # Cursor
-cursor-style = block
+cursor-style = bar
 cursor-style-blink = false
-adjust-cursor-thickness = 2
+adjust-cursor-thickness = 1
 
 # Window
 window-theme = auto
-window-padding-x = 8
-window-padding-y = 2
+window-padding-x = 12
+window-padding-y = 8
 window-save-state = never
 window-width = 125
 window-height = 35

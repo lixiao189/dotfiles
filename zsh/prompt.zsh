@@ -50,7 +50,7 @@ add-zsh-hook precmd  _prompt_osc7
 
 PROMPT2='%F{8}...%f '
 
-PROMPT='%B%F{blue}%n@%m%f%b %B%F{white}%3~%f%b${vcs_info_msg_0_}'
+PROMPT='%B%F{blue}%n@%m%f%b %B%3~%b${vcs_info_msg_0_}'
 PROMPT+='${_prompt_venv}'
 PROMPT+='%(1j. %F{yellow}✦%j%f.)'
 PROMPT+='%(?.. %F{red}%?%f)'

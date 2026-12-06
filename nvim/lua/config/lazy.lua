@@ -24,10 +24,10 @@ require("lazy").setup({
   defaults = { lazy = true },
   -- lazy.nvim also uses this timeout for build commands, which run slow package installs.
   git = { timeout = 600 },
-  install = { colorscheme = { "catppuccin-mocha", "habamax" } },
+  install = { colorscheme = { "xcode", "habamax" } },
   change_detection = { notify = false },
   rocks = { enabled = false },
-  ui = { border = "single", backdrop = 100 },
+  ui = { border = "rounded", backdrop = 100 },
   performance = {
     rtp = {
       disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
