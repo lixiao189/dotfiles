@@ -8,11 +8,12 @@ local function pick(name, opts)
   end
 end
 
-local root = function()
+local function root()
   return { cwd = util.root() }
 end
 
 local todo_keywords = { "TODO", "FIX", "FIXME", "BUG", "HACK", "WARN", "PERF", "NOTE" }
+
 ---@param keywords string[]
 ---@return fun():table
 local function todo(keywords)
@@ -33,6 +34,18 @@ local function grep(mode, opts)
       fzf.grep_cword(o)
     end
   end
+end
+
+local no_preview = { preview = { hidden = true } }
+
+---@param extra? table
+---@return table
+local function file_picker(extra)
+  return vim.tbl_extend("force", {
+    cwd_header = false,
+    formatter = "path.filename_first",
+    winopts = no_preview,
+  }, extra or {})
 end
 
 return {
@@ -123,13 +136,15 @@ return {
         },
       },
       fzf_colors = true,
-      prompt = "❯ ",
       fzf_opts = {
+        ["--prompt"] = "❯ ",
         ["--pointer"] = "❯",
         ["--marker"] = "✓",
+        ["--gutter"] = " ",
         ["--info"] = "inline-right",
         ["--no-separator"] = true,
-        ["--scrollbar"] = "",
+        ["--no-scrollbar"] = true,
+        ["--cycle"] = true,
       },
       keymap = {
         fzf = {
@@ -148,19 +163,11 @@ return {
           ["<C-d>"] = "preview-page-down",
         },
       },
-      files = {
-        cwd_prompt = false,
-        cwd_header = false,
-        formatter = "path.filename_first",
-        winopts = { preview = { hidden = true } },
-      },
-      buffers = { winopts = { preview = { hidden = true } } },
-      oldfiles = {
-        cwd_header = false,
-        formatter = "path.filename_first",
-        winopts = { preview = { hidden = true } },
-      },
-      grep = { cwd_header = false },
+      files = file_picker({ cwd_prompt = false }),
+      git = { files = file_picker({ cwd_prompt = false }) },
+      oldfiles = file_picker(),
+      buffers = { winopts = no_preview },
+      grep = { cwd_header = false, rg_glob = true },
       lsp = {
         code_actions = { previewer = vim.fn.executable("delta") == 1 and "codeaction_native" or nil },
       },
