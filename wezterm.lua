@@ -17,6 +17,10 @@ local XCODE_DARK = {
 	subtext = "#a6a8ad",
 	overlay = "#7f8c98",
 	accent = "#ffa14f",
+	background = "#292a30",
+	selection = "#414453",
+	ansi = { "#414453", "#ff8170", "#78c2b3", "#d9c97c", "#4eb0cc", "#ff7ab2", "#b281eb", "#dfdfe0" },
+	brights = { "#7f8c98", "#ff8170", "#acf2e4", "#ffa14f", "#6bdfff", "#ff7ab2", "#dabaff", "#dfdfe0" },
 }
 
 local XCODE_LIGHT = {
@@ -27,6 +31,10 @@ local XCODE_LIGHT = {
 	subtext = "#636366",
 	overlay = "#8a99a6",
 	accent = "#0f68a0",
+	background = "#ffffff",
+	selection = "#b4d8fd",
+	ansi = { "#b4d8fd", "#d12f1b", "#3e8087", "#78492a", "#0f68a0", "#ad3da4", "#804fb8", "#262626" },
+	brights = { "#8a99a6", "#d12f1b", "#23575c", "#78492a", "#0b4f79", "#ad3da4", "#4b21b0", "#262626" },
 }
 
 local p = dark and XCODE_DARK or XCODE_LIGHT
@@ -45,7 +53,6 @@ config.line_height = 1.25
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
 
 -- Theme
-config.color_scheme = dark and "Xcode Dark" or "Xcode Light"
 config.command_palette_bg_color = p.mantle
 config.command_palette_fg_color = p.text
 config.command_palette_font_size = config.font_size
@@ -53,6 +60,15 @@ config.char_select_bg_color = p.mantle
 config.char_select_fg_color = p.text
 config.char_select_font_size = config.font_size
 config.colors = {
+	foreground = p.text,
+	background = p.background,
+	selection_fg = p.text,
+	selection_bg = p.selection,
+	cursor_fg = p.background,
+	cursor_bg = p.text,
+	cursor_border = p.text,
+	ansi = p.ansi,
+	brights = p.brights,
 	split = p.surface1,
 	compose_cursor = p.accent,
 	-- Fancy tab bar paints each tab bg twice, so translucent colors stack unevenly.
