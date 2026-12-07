@@ -17,7 +17,6 @@ adjust-cell-height = 25%
 
 # Cursor
 cursor-style-blink = false
-adjust-cursor-thickness = 1
 
 # Window
 window-theme = auto
