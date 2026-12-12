@@ -48,7 +48,7 @@ config.mux_output_parser_coalesce_delay_ms = 0
 config.unicode_version = 15
 
 -- Font
-config.font = wezterm.font_with_fallback({ "JetBrains Mono", "PingFang SC" })
+config.font = wezterm.font_with_fallback({ "Maple Mono NF CN", "PingFang SC" })
 config.font_size = 13
 config.line_height = 1.1
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
