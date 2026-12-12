@@ -12,7 +12,7 @@ minimum-contrast = 1.1
 # Font
 font-family = SF Mono
 font-family = PingFang SC
-font-size = 14
+font-size = 13
 adjust-cell-height = 25%
 
 # Cursor
