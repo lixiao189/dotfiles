@@ -3,8 +3,6 @@ local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 local act = wezterm.action
 
-local FONT_FAMILY = "SF Mono"
-
 -- Re-evaluated on appearance changes. The mux server has no GUI to ask, so it falls back to dark.
 local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"
 local dark = appearance:find("Dark") ~= nil
@@ -42,14 +40,16 @@ local p = dark and XCODE_DARK or XCODE_LIGHT
 -- Performance
 -- WebGpu is Metal on macOS; the OpenGL default is deprecated by Apple.
 config.front_end = "WebGpu"
+config.webgpu_power_preference = "HighPerformance"
 config.max_fps = 120
 config.animation_fps = 1
+-- Default 3ms batches PTY reads to reduce TUI tearing at the cost of input latency.
+config.mux_output_parser_coalesce_delay_ms = 0
 config.unicode_version = 15
 
 -- Font
-config.font = wezterm.font_with_fallback({ FONT_FAMILY, "Symbols Nerd Font Mono", "PingFang SC" })
 config.font_size = 13
-config.line_height = 1.25
+config.line_height = 1.1
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
 
 -- Theme
@@ -71,11 +71,9 @@ config.colors = {
 	brights = p.brights,
 	split = p.surface1,
 	compose_cursor = p.accent,
-	-- Fancy tab bar paints each tab bg twice, so translucent colors stack unevenly.
 	tab_bar = {
 		background = p.mantle,
-		inactive_tab_edge = p.mantle,
-		active_tab = { bg_color = p.surface0, fg_color = p.text, intensity = "Bold" },
+		active_tab = { bg_color = p.background, fg_color = p.text, intensity = "Bold" },
 		inactive_tab = { bg_color = p.mantle, fg_color = p.overlay },
 		inactive_tab_hover = { bg_color = p.surface0, fg_color = p.subtext },
 	},
@@ -87,38 +85,63 @@ config.cursor_blink_rate = 0 -- ignore app blink requests
 config.cursor_thickness = "1pt"
 
 -- Window
-config.initial_rows = 28
-config.initial_cols = 90
+config.initial_rows = 32
+config.initial_cols = 108
 config.window_padding = { left = 12, right = 12, top = 8, bottom = 8 }
--- Opacity < 1 normally turns the window shadow off; this flag forces it back on.
+-- Workaround for WezTerm #8153: opacity = 1.0 makes the native titlebar transparent on macOS 27.
+-- Keeping blur disabled avoids the compositing latency hit.
+config.window_background_opacity = 0.99
 config.window_decorations = "TITLE|RESIZE|MACOS_FORCE_ENABLE_SHADOW"
-config.window_frame = {
-	font = wezterm.font_with_fallback({ { family = FONT_FAMILY, weight = "Medium" }, "PingFang SC" }),
-	font_size = 12,
-	-- Painted again on nested groups, so any alpha stacks into darker blocks.
-	active_titlebar_bg = p.mantle,
-	inactive_titlebar_bg = p.mantle,
-	border_left_width = 0,
-	border_right_width = 0,
-	border_top_height = 0,
-	border_bottom_height = 0,
-}
--- Light mode needs more opacity to keep contrast on the blur.
-config.window_background_opacity = dark and 0.82 or 0.88
--- Larger radii are invisible at this opacity but still cost compositing.
-config.macos_window_background_blur = 20
 config.adjust_window_size_when_changing_font_size = false
 
 -- Tab bar
+config.use_fancy_tab_bar = false
+config.tab_bar_at_bottom = false
+config.tab_max_width = 32
 config.hide_tab_bar_if_only_one_tab = true
 config.show_new_tab_button_in_tab_bar = false
 config.switch_to_last_active_tab_when_closing_tab = true
+
+local function tab_title(tab)
+	local title = tab.tab_title
+	if title and #title > 0 then
+		return title
+	end
+	return tab.active_pane.title
+end
+
+wezterm.on("format-tab-title", function(tab, _, _, _, hover, max_width)
+	local index = tostring(tab.tab_index + 1)
+	local zoomed = tab.active_pane.is_zoomed and " [Z]" or ""
+	local title = wezterm.truncate_right(tab_title(tab), math.max(1, max_width - #index - #zoomed - 5))
+
+	if tab.is_active then
+		return {
+			{ Background = { Color = p.background } },
+			{ Foreground = { Color = p.accent } },
+			{ Text = "▎" },
+			{ Foreground = { Color = p.text } },
+			{ Attribute = { Intensity = "Bold" } },
+			{ Text = " " .. index .. " " .. title .. zoomed .. "  " },
+		}
+	end
+
+	local bg = hover and p.surface0 or p.mantle
+	local fg = hover and p.subtext or p.overlay
+	return {
+		{ Background = { Color = bg } },
+		{ Foreground = { Color = fg } },
+		{ Text = "  " .. index .. " " .. title .. zoomed .. "  " },
+	}
+end)
 
 -- General
 config.quit_when_all_windows_are_closed = false
 config.audible_bell = "Disabled"
 config.scrollback_lines = 10000
 config.quick_select_remove_styling = true
+config.use_dead_keys = false
+config.check_for_updates = false
 
 -- Key bindings
 -- Keys stay lowercase with SHIFT spelled out: "K" implies SHIFT, and colliding entries
