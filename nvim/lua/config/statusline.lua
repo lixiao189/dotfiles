@@ -18,7 +18,8 @@ local modes = {
 }
 
 local THROTTLE_MS = 500
----@type table<integer, table<integer|string, number|true>>
+local MAX_LSP_WIDTH = 32
+---@type table<integer, table<integer|string, { title: string, percentage: number? }>>
 local lsp_active = {}
 local cached_lsp_text = ""
 local throttle_timer ---@type uv.uv_timer_t?
@@ -32,42 +33,58 @@ local function stop_throttle_timer()
   throttle_timer = nil
 end
 
-local function format_lsp_progress()
-  local ids = {}
-  for client_id in pairs(lsp_active) do
-    ids[#ids + 1] = client_id
+local function truncate(text, max)
+  if vim.fn.strdisplaywidth(text) <= max then
+    return text
   end
-  if #ids == 0 then
-    return ""
+  local n = math.min(vim.fn.strchars(text), max)
+  while n > 0 and vim.fn.strdisplaywidth(vim.fn.strcharpart(text, 0, n)) > max - 3 do
+    n = n - 1
   end
-  table.sort(ids)
+  return vim.fn.strcharpart(text, 0, n) .. "..."
+end
 
-  local parts = {}
-  for _, client_id in ipairs(ids) do
-    local client = vim.lsp.get_client_by_id(client_id)
-    local tokens = lsp_active[client_id]
-    if not client or not tokens or not next(tokens) then
+local function format_lsp_progress()
+  local items = {}
+  for client_id, tokens in pairs(lsp_active) do
+    if not vim.lsp.get_client_by_id(client_id) or not next(tokens) then
       lsp_active[client_id] = nil
     else
-      local sum, count = 0, 0
-      for _, pct in pairs(tokens) do
-        if type(pct) == "number" then
-          sum = sum + pct
-          count = count + 1
-        end
-      end
-      if count > 0 then
-        parts[#parts + 1] = ("%s %d%%"):format(client.name, math.floor(sum / count))
-      else
-        parts[#parts + 1] = client.name
+      for _, item in pairs(tokens) do
+        items[#items + 1] = item
       end
     end
   end
-
-  if #parts == 0 then
+  if #items == 0 then
     return ""
   end
-  local text = "LSP: " .. table.concat(parts, ", ") .. "  "
+
+  table.sort(items, function(a, b)
+    if a.title ~= b.title then
+      return a.title < b.title
+    end
+    return (a.percentage or -1) < (b.percentage or -1)
+  end)
+
+  local parts, seen = {}, {}
+  for _, item in ipairs(items) do
+    local label
+    if item.title ~= "" and type(item.percentage) == "number" then
+      label = ("%s %d%%"):format(item.title, item.percentage)
+    elseif item.title ~= "" then
+      label = item.title
+    elseif type(item.percentage) == "number" then
+      label = ("%d%%"):format(item.percentage)
+    else
+      label = "LSP..."
+    end
+    if not seen[label] then
+      seen[label] = true
+      parts[#parts + 1] = label
+    end
+  end
+
+  local text = truncate(table.concat(parts, ", "), MAX_LSP_WIDTH) .. "  "
   return (text:gsub("%%", "%%%%"))
 end
 
@@ -125,11 +142,16 @@ local function on_lsp_progress(ev)
 
   local tokens = lsp_active[client_id] or {}
   lsp_active[client_id] = tokens
-  if type(value.percentage) == "number" then
-    tokens[token] = math.floor(value.percentage)
-  elseif tokens[token] == nil then
-    tokens[token] = true
+  local prev = tokens[token]
+  local title = prev and prev.title or ""
+  if type(value.title) == "string" and value.title ~= "" then
+    title = vim.trim(value.title:gsub("%s+", " "))
   end
+  local percentage = prev and prev.percentage or nil
+  if type(value.percentage) == "number" then
+    percentage = math.floor(value.percentage)
+  end
+  tokens[token] = { title = title, percentage = percentage }
 
   schedule_lsp_redraw(was_idle)
 end
