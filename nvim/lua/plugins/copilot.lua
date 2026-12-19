@@ -1,7 +1,9 @@
 return {
   "zbirenbaum/copilot.lua",
   cmd = "Copilot",
-  event = "InsertEnter",
+  -- VeryLazy warms the plugin up after startup so the first InsertEnter does not
+  -- pay the lazy-load + server-setup cost while the user is already typing.
+  event = { "InsertEnter", "VeryLazy" },
   opts = {
     -- Ghost text only: blink.cmp owns the popup menu, so no panel and no menu source.
     panel = { enabled = false },
@@ -9,7 +11,8 @@ return {
       enabled = true,
       auto_trigger = true,
       hide_during_completion = true,
-      debounce = 30,
+      -- 75ms coalesces requests during normal typing; 30ms fired one per keystroke.
+      debounce = 75,
       keymap = {
         -- <Tab> lives in blink.cmp's keymap so it can fall back to menu accept/indent.
         accept = false,
