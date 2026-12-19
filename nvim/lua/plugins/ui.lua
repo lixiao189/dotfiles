@@ -72,8 +72,6 @@ return {
       local transparent = require("transparent")
       transparent.setup(opts)
       transparent.clear_prefix("NeoTree")
-      transparent.clear_prefix("MiniTabline")
-      transparent.clear_prefix("WhichKey")
       if not vim.g.transparent_enabled then
         transparent.toggle(true)
       end
@@ -88,109 +86,6 @@ return {
         require("mini.icons").mock_nvim_web_devicons()
         return package.loaded["nvim-web-devicons"]
       end
-    end,
-  },
-  { "nvim-mini/mini.tabline", lazy = false, opts = {} },
-  {
-    "rcarriga/nvim-notify",
-    lazy = false,
-    keys = {
-      {
-        "<leader>n",
-        function()
-          require("notify").show_history()
-        end,
-        desc = "Notification History",
-      },
-      {
-        "<leader>un",
-        function()
-          require("notify").dismiss({ pending = true, silent = true })
-        end,
-        desc = "Dismiss All Notifications",
-      },
-    },
-    opts = { stages = "fade_in_slide_out", timeout = 2500, max_width = 60, background_colour = "#000000" },
-    config = function(_, opts)
-      local notify = require("notify")
-      notify.setup(opts)
-      vim.notify = notify
-    end,
-  },
-  {
-    "nvimdev/dashboard-nvim",
-    event = "VimEnter",
-    cmd = "Dashboard",
-    opts = function()
-      local opts = {
-        theme = "doom",
-        hide = { statusline = true, tabline = true, winbar = true },
-        config = {
-          vertical_center = true,
-          header = {
-            "",
-            "┏┓╻┏━╸┏━┓╻ ╻╻┏┳┓",
-            "┃┗┫┣╸ ┃ ┃┃┏┛┃┃┃┃",
-            "╹ ╹┗━╸┗━┛┗┛ ╹╹ ╹",
-            "",
-            "",
-          },
-          center = {
-            {
-              icon = "  ",
-              desc = "Find File",
-              key = "f",
-              action = function()
-                require("fzf-lua").files({ cwd = require("config.util").root() })
-              end,
-            },
-            {
-              icon = "  ",
-              desc = "Find Text",
-              key = "g",
-              action = function()
-                require("fzf-lua").live_grep({ cwd = require("config.util").root() })
-              end,
-            },
-            {
-              icon = "  ",
-              desc = "Recent Files",
-              key = "r",
-              action = function()
-                require("fzf-lua").oldfiles()
-              end,
-            },
-            {
-              icon = "  ",
-              desc = "Explorer",
-              key = "e",
-              action = function()
-                require("neo-tree.command").execute({ toggle = true, dir = require("config.util").root() })
-              end,
-            },
-            { icon = "  ", desc = "New File", key = "n", action = ":ene | startinsert" },
-            {
-              icon = "  ",
-              desc = "Config",
-              key = "c",
-              action = function()
-                require("fzf-lua").files({ cwd = vim.fn.stdpath("config") })
-              end,
-            },
-            { icon = "󰒲  ", desc = "Update Plugins", key = "u", action = ":Lazy update" },
-            { icon = "  ", desc = "Quit", key = "q", action = ":qa" },
-          },
-          footer = function()
-            local stats = require("lazy").stats()
-            return { "", ("v%d.%d  ·  %d plugins"):format(vim.version().major, vim.version().minor, stats.count) }
-          end,
-        },
-      }
-      for _, item in ipairs(opts.config.center) do
-        item.desc = ("%-22s"):format(item.desc)
-        item.key_format = " %s"
-      end
-      return opts
     end,
   },
 }

@@ -49,9 +49,9 @@ if vim.fn.has("mac") == 1 then
   }
 end
 opt.completeopt = { "menuone", "noinsert", "popup", "fuzzy" }
-opt.conceallevel = 2
+opt.conceallevel = 0
 opt.confirm = true
-opt.cursorline = true
+opt.cursorline = false
 opt.expandtab = true
 opt.fillchars = { foldopen = "\u{f078}", foldclose = "\u{f054}", fold = " ", foldsep = " ", diff = "╱", eob = " " }
 opt.foldlevel = 99
@@ -67,7 +67,7 @@ opt.number = true
 opt.pumborder = "rounded" -- completion popup gets its own border ('winborder' does not apply)
 opt.pumheight = 10
 opt.pummaxwidth = 60
-opt.relativenumber = true
+opt.relativenumber = false
 opt.ruler = false
 opt.scrolloff = 4
 opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "help", "globals", "skiprtp", "folds" }
@@ -80,7 +80,7 @@ opt.signcolumn = "yes"
 opt.smartcase = true
 opt.smartindent = true
 opt.softtabstop = 4
-opt.smoothscroll = true
+opt.smoothscroll = false
 opt.splitbelow = true
 opt.splitkeep = "screen"
 opt.splitright = true
@@ -89,7 +89,7 @@ opt.timeoutlen = 300
 opt.ttimeoutlen = 10
 opt.undofile = true
 opt.undolevels = 10000
-opt.updatetime = 200
+opt.updatetime = 300
 opt.virtualedit = "block"
 opt.wildmode = "longest:full,full"
 opt.winborder = "rounded"

@@ -122,7 +122,7 @@ return {
         row = 0.5,
         col = 0.5,
         border = "rounded",
-        backdrop = 60,
+        backdrop = 100,
         treesitter = { enabled = false },
         preview = {
           layout = "flex",
@@ -171,14 +171,6 @@ return {
       lsp = {
         code_actions = { previewer = vim.fn.executable("delta") == 1 and "codeaction_native" or nil },
       },
-    },
-  },
-  {
-    "stevearc/dressing.nvim",
-    lazy = false,
-    opts = {
-      input = { border = "rounded", win_options = { winblend = 0 } },
-      select = { backend = { "builtin" }, builtin = { show_numbers = false } },
     },
   },
 }

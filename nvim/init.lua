@@ -5,5 +5,6 @@ end
 
 require("config.options")
 require("config.lazy")
+require("config.statusline")
 require("config.keymaps")
 require("config.autocmds")

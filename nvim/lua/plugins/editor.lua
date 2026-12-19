@@ -54,28 +54,6 @@ return {
     },
   },
   {
-    "nvim-mini/mini.hipatterns",
-    event = "LazyFile",
-    opts = function()
-      local hipatterns = require("mini.hipatterns")
-      local function keyword(word, hl)
-        return { pattern = "%f[%w]()" .. word .. "()%f[%W]", group = hl }
-      end
-      return {
-        highlighters = {
-          fixme = keyword("FIXME", "MiniHipatternsFixme"),
-          bug = keyword("BUG", "MiniHipatternsFixme"),
-          hack = keyword("HACK", "MiniHipatternsHack"),
-          warn = keyword("WARN", "MiniHipatternsHack"),
-          todo = keyword("TODO", "MiniHipatternsTodo"),
-          note = keyword("NOTE", "MiniHipatternsNote"),
-          perf = keyword("PERF", "MiniHipatternsNote"),
-          hex_color = hipatterns.gen_highlighter.hex_color(),
-        },
-      }
-    end,
-  },
-  {
     "nvim-mini/mini.bufremove",
     keys = {
       {
@@ -138,48 +116,6 @@ return {
           end
         end,
         desc = "Delete Buffers to the Right",
-      },
-    },
-  },
-  {
-    "lukas-reineke/indent-blankline.nvim",
-    event = { "LazyFile", "VeryLazy" },
-    main = "ibl",
-    opts = {
-      indent = { char = "│", tab_char = "│" },
-      scope = { show_start = false, show_end = false },
-      exclude = {
-        filetypes = { "alpha", "dashboard", "lazy", "mason", "ministarter", "neo-tree", "notify", "Trouble", "trouble" },
-        buftypes = { "acwrite", "help", "nowrite" },
-      },
-    },
-  },
-  {
-    "folke/which-key.nvim",
-    event = "VeryLazy",
-    opts = {
-      preset = "helix",
-      delay = 300,
-      win = { border = "rounded" },
-      spec = {
-        { "<Leader><Tab>", group = "tabs" },
-        { "<Leader>a", group = "ai", mode = { "n", "x" } },
-        { "<Leader>b", group = "buffer" },
-        { "<Leader>c", group = "code", mode = { "n", "x" } },
-        { "<Leader>d", group = "debug" },
-        { "<Leader>f", group = "file/find" },
-        { "<Leader>g", group = "git", mode = { "n", "x" } },
-        { "<Leader>gh", group = "hunks", mode = { "n", "x" } },
-        { "<Leader>q", group = "quit/session" },
-        { "<Leader>s", group = "search", mode = { "n", "x" } },
-        { "<Leader>u", group = "ui" },
-        { "<Leader>w", group = "windows" },
-        { "<Leader>x", group = "diagnostics/quickfix" },
-        { "gs", group = "surround", mode = { "n", "x" } },
-        { "[", group = "prev" },
-        { "]", group = "next" },
-        { "g", group = "goto" },
-        { "z", group = "fold" },
       },
     },
   },

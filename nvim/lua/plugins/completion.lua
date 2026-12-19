@@ -1,4 +1,4 @@
-local disabled_filetypes = { bigfile = true, DressingInput = true }
+local disabled_filetypes = { bigfile = true }
 
 return {
   "saghen/blink.cmp",

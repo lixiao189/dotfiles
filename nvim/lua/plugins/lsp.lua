@@ -132,10 +132,10 @@ return {
         float = { source = "if_many" },
         signs = {
           text = {
-            [vim.diagnostic.severity.ERROR] = "\u{f057} ",
-            [vim.diagnostic.severity.WARN] = "\u{f071} ",
-            [vim.diagnostic.severity.HINT] = "\u{f0eb} ",
-            [vim.diagnostic.severity.INFO] = "\u{f05a} ",
+            [vim.diagnostic.severity.ERROR] = "E",
+            [vim.diagnostic.severity.WARN] = "W",
+            [vim.diagnostic.severity.HINT] = "H",
+            [vim.diagnostic.severity.INFO] = "I",
           },
         },
       })
@@ -220,9 +220,6 @@ return {
             map("n", "<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", "Switch Source/Header (C/C++)")
           end
 
-          if client:supports_method("textDocument/documentColor", buf) then
-            vim.lsp.document_color.enable(true, { bufnr = buf })
-          end
           if client:supports_method("textDocument/linkedEditingRange", buf) then
             vim.lsp.linked_editing_range.enable(true, { client_id = client.id })
           end

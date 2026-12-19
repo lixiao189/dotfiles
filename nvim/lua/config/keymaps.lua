@@ -212,11 +212,6 @@ map("n", "<leader>uh", toggle("Inlay Hints", function()
 end, function(state)
   vim.lsp.inlay_hint.enable(state, { bufnr = 0 })
 end), { desc = "Toggle Inlay Hints" })
-map("n", "<leader>ug", toggle("Indent Scope", function()
-  return not (vim.g.miniindentscope_disable == true)
-end, function(state)
-  vim.g.miniindentscope_disable = not state
-end), { desc = "Toggle Indent Scope" })
 map("n", "<leader>uS", toggle("Smooth Scroll", function()
   return vim.o.smoothscroll
 end, function(state)
@@ -230,9 +225,6 @@ map({ "n" }, "<leader>wm", util.zoom, { desc = "Toggle Zoom Mode" })
 map("n", "<leader>uZ", util.zoom, { desc = "Toggle Zoom Mode" })
 
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
-map("n", "<leader>?", function()
-  require("which-key").show({ global = false })
-end, { desc = "Buffer Keymaps" })
 
 map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
 map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })

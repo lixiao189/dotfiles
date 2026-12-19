@@ -66,23 +66,6 @@ return {
     end,
   },
   {
-    "MeanderingProgrammer/render-markdown.nvim",
-    ft = "markdown",
-    opts = {
-      file_types = { "markdown" },
-      completions = { lsp = { enabled = true } },
-      code = { sign = false, width = "block", right_pad = 1 },
-      heading = { sign = false, icons = {} },
-      checkbox = { enabled = false },
-    },
-    config = function(_, opts)
-      require("render-markdown").setup(opts)
-      vim.keymap.set("n", "<leader>um", function()
-        require("render-markdown").toggle()
-      end, { desc = "Render Markdown" })
-    end,
-  },
-  {
     "iamcco/markdown-preview.nvim",
     ft = "markdown",
     -- From npm, not the prebuilt binary: its GitHub release download often times out.
