@@ -6,51 +6,16 @@ return {
   event = { "VeryLazy", "InsertEnter" },
   dependencies = {
     "saghen/blink.lib",
-    "nvim-mini/mini.icons",
     "nvim-mini/mini.pairs",
   },
   build = function()
     assert(require("blink.cmp").build():pwait())
   end,
   opts = function()
-    -- Resolve mini.icons once instead of calling it per item on every menu redraw.
-    local kind_icons = {}
-    local mini_icons = require("mini.icons")
-    for _, kind in ipairs({
-      "Text",
-      "Method",
-      "Function",
-      "Constructor",
-      "Field",
-      "Variable",
-      "Property",
-      "Class",
-      "Interface",
-      "Struct",
-      "Module",
-      "Unit",
-      "Value",
-      "Enum",
-      "EnumMember",
-      "Keyword",
-      "Constant",
-      "Snippet",
-      "Color",
-      "File",
-      "Reference",
-      "Folder",
-      "Event",
-      "Operator",
-      "TypeParameter",
-    }) do
-      kind_icons[kind] = (mini_icons.get("lsp", kind))
-    end
-
     return {
       enabled = function()
         return vim.bo.buftype ~= "prompt" and not disabled_filetypes[vim.bo.filetype]
       end,
-      appearance = { kind_icons = kind_icons },
       fuzzy = { implementation = "rust", sorts = { "exact", "score", "sort_text" } },
       cmdline = { enabled = false },
       term = { enabled = false },
@@ -109,6 +74,7 @@ return {
           -- Built-in label/label_description text and highlight functions (matched
           -- chars, label detail) with our width caps; no custom per-item Lua.
           draw = {
+            columns = { { "label", "label_description", gap = 1 }, { "kind" } },
             components = {
               label = { width = { max = 40 } },
               label_description = { width = { max = 20 } },

@@ -12,13 +12,8 @@ autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
--- hl_op() lands in 0.13 (with TextPutPost), on_yank() covers 0.12.
-local highlight_events = { "TextYankPost" }
-if vim.fn.exists("##TextPutPost") == 1 then
-  table.insert(highlight_events, "TextPutPost")
-end
-
-autocmd(highlight_events, {
+-- Highlight yanked text. hl_op() lands in 0.13, on_yank() covers 0.12.
+autocmd("TextYankPost", {
   group = augroup("highlight_op"),
   callback = function()
     (vim.hl.hl_op or vim.hl.on_yank)()

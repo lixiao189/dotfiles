@@ -5,7 +5,7 @@ return {
     priority = 1000,
     config = function()
       local function apply_macos_tweaks()
-        for _, group in ipairs({ "WinSeparator", "FloatBorder", "PmenuBorder", "NeoTreeWinSeparator" }) do
+        for _, group in ipairs({ "WinSeparator", "FloatBorder", "PmenuBorder" }) do
           vim.api.nvim_set_hl(0, group, { link = "LineNr" })
         end
         -- Replace xcode's solid blue MatchParen fill so the cursor stays visible on brackets.
@@ -71,20 +71,9 @@ return {
     config = function(_, opts)
       local transparent = require("transparent")
       transparent.setup(opts)
-      transparent.clear_prefix("NeoTree")
+      transparent.clear_prefix("NERDTree")
       if not vim.g.transparent_enabled then
         transparent.toggle(true)
-      end
-    end,
-  },
-  {
-    "nvim-mini/mini.icons",
-    opts = {},
-    init = function()
-      ---@diagnostic disable-next-line: duplicate-set-field
-      package.preload["nvim-web-devicons"] = function()
-        require("mini.icons").mock_nvim_web_devicons()
-        return package.loaded["nvim-web-devicons"]
       end
     end,
   },
