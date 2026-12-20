@@ -1,5 +1,5 @@
-if vim.fn.has("nvim-0.12") == 0 then
-  vim.api.nvim_echo({ { "This config requires Neovim >= 0.12", "ErrorMsg" } }, true, {})
+if vim.fn.has("nvim-0.13") == 0 then
+  vim.api.nvim_echo({ { "This config requires Neovim >= 0.13", "ErrorMsg" } }, true, {})
   return
 end
 

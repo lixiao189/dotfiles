@@ -12,11 +12,11 @@ autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
--- Highlight yanked text. hl_op() lands in 0.13, on_yank() covers 0.12.
+-- Highlight yanked text.
 autocmd("TextYankPost", {
   group = augroup("highlight_op"),
   callback = function()
-    (vim.hl.hl_op or vim.hl.on_yank)()
+    vim.hl.hl_op()
   end,
 })
 
