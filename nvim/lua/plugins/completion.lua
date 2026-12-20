@@ -69,7 +69,7 @@ return {
         list = { max_items = 50, selection = { preselect = true, auto_insert = false } },
         accept = { auto_brackets = { enabled = false } },
         menu = {
-          auto_show_delay_ms = 100,
+          auto_show_delay_ms = 0,
           border = "rounded",
           winhighlight = "Normal:Pmenu,FloatBorder:PmenuBorder,CursorLine:PmenuSel,Search:None",
           -- Built-in label/label_description text and highlight functions (matched

@@ -9,9 +9,8 @@ return {
     panel = { enabled = false },
     suggestion = {
       enabled = true,
-      auto_trigger = true,
+      auto_trigger = false,
       hide_during_completion = true,
-      -- 75ms coalesces requests during normal typing; 30ms fired one per keystroke.
       debounce = 75,
       keymap = {
         -- <Tab> lives in blink.cmp's keymap so it can fall back to menu accept/indent.
