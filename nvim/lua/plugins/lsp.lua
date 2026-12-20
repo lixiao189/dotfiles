@@ -115,7 +115,7 @@ return {
         ruff = {},
         rust_analyzer = {},
         sourcekit = { mason = false }, -- ships with Xcode
-        taplo = {},
+        tombi = {},
         vtsls = {},
         yamlls = {},
       },
