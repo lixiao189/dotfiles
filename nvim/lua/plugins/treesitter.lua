@@ -63,9 +63,12 @@ return {
         return false
       end
       vim.treesitter.start(buf, lang)
+      local lsp_foldexpr = package.loaded["vim.lsp"] and vim.lsp.foldexpr or nil
       for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-        vim.wo[win][0].foldmethod = "expr"
-        vim.wo[win][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        if vim.wo[win].foldexpr ~= lsp_foldexpr then
+          vim.wo[win][0].foldmethod = "expr"
+          vim.wo[win][0].foldexpr = vim.treesitter.foldexpr
+        end
       end
       if vim.treesitter.query.get(lang, "indents") then
         vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"

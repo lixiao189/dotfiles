@@ -223,6 +223,15 @@ return {
           if client:supports_method("textDocument/linkedEditingRange", buf) then
             vim.lsp.linked_editing_range.enable(true, { client_id = client.id })
           end
+
+          if client:supports_method("textDocument/foldingRange", buf) and vim.bo[buf].filetype ~= "bigfile" then
+            for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+              if vim.wo[win].foldmethod ~= "manual" then
+                vim.wo[win][0].foldmethod = "expr"
+                vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+              end
+            end
+          end
         end,
       })
     end,
