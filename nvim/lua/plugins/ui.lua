@@ -72,6 +72,7 @@ return {
       local transparent = require("transparent")
       transparent.setup(opts)
       transparent.clear_prefix("NERDTree")
+      transparent.clear_prefix("WhichKey")
       if not vim.g.transparent_enabled then
         transparent.toggle(true)
       end

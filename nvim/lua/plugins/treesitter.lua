@@ -62,7 +62,7 @@ return {
       if not vim.treesitter.language.add(lang) then
         return false
       end
-      vim.treesitter.start(buf, lang)
+      vim.treesitter.stop(buf)
       for _, win in ipairs(vim.fn.win_findbuf(buf)) do
         vim.wo[win][0].foldmethod = "expr"
         vim.wo[win][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"

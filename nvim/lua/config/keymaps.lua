@@ -225,6 +225,9 @@ map({ "n" }, "<leader>wm", util.zoom, { desc = "Toggle Zoom Mode" })
 map("n", "<leader>uZ", util.zoom, { desc = "Toggle Zoom Mode" })
 
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
+map("n", "<leader>?", function()
+  require("which-key").show({ global = false })
+end, { desc = "Buffer Keymaps" })
 
 map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
 map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
