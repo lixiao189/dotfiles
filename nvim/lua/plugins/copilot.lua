@@ -5,7 +5,7 @@ return {
   -- pay the lazy-load + server-setup cost while the user is already typing.
   event = { "InsertEnter", "VeryLazy" },
   opts = {
-    -- Ghost text only: blink.cmp owns the popup menu, so no panel and no menu source.
+    -- Ghost text only: native completion owns the popup menu, so no panel and no menu source.
     panel = { enabled = false },
     suggestion = {
       enabled = true,
@@ -13,7 +13,7 @@ return {
       hide_during_completion = true,
       debounce = 75,
       keymap = {
-        -- <Tab> lives in blink.cmp's keymap so it can fall back to menu accept/indent.
+        -- <Tab> lives in config.keymaps so it can fall back to menu accept/indent.
         accept = false,
         accept_word = false,
         accept_line = false,
@@ -41,20 +41,6 @@ return {
       callback = set_highlights,
     })
 
-    -- blink.cmp draws its own menu, so copilot cannot notice it via `pumvisible()`.
-    vim.api.nvim_create_autocmd("User", {
-      group = group,
-      pattern = "BlinkCmpMenuOpen",
-      callback = function()
-        vim.b.copilot_suggestion_hidden = true
-      end,
-    })
-    vim.api.nvim_create_autocmd("User", {
-      group = group,
-      pattern = "BlinkCmpMenuClose",
-      callback = function()
-        vim.b.copilot_suggestion_hidden = false
-      end,
-    })
+    -- hide_during_completion relies on pumvisible(), which the native menu sets.
   end,
 }

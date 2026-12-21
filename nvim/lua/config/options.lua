@@ -48,6 +48,10 @@ if vim.fn.has("mac") == 1 then
     paste = { ["+"] = paste, ["*"] = paste },
   }
 end
+opt.autocomplete = true
+-- Delay buffer words past the 10ms LSP debounce so they don't preempt the LSP menu.
+opt.autocompletedelay = 50
+opt.complete = { ".^5", "w^5", "b^5", "u^5" }
 opt.completeopt = { "menuone", "noinsert", "popup", "fuzzy" }
 opt.conceallevel = 0
 opt.confirm = true

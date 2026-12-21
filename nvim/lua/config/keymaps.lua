@@ -61,6 +61,59 @@ map("i", ",", ",<c-g>u")
 map("i", ".", ".<c-g>u")
 map("i", ";", ";<c-g>u")
 
+-- Buffer menus open unselected, so accepting first steps to the first item.
+local feed = function(keys)
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "in", false)
+end
+local accept_pum = function()
+  if vim.fn.complete_info({ "selected" }).selected < 0 then
+    feed("<C-n><C-y>")
+  else
+    feed("<C-y>")
+  end
+end
+map("i", "<CR>", function()
+  if vim.fn.pumvisible() == 1 then
+    accept_pum()
+    return
+  end
+  local ok, pairs = pcall(require, "mini.pairs")
+  if ok then
+    vim.api.nvim_feedkeys(pairs.cr(), "in", false)
+  else
+    feed("<CR>")
+  end
+end, { desc = "Accept Completion or Pair" })
+-- Tab order: snippet, Copilot ghost text, menu item, indent.
+map({ "i", "s" }, "<Tab>", function()
+  if vim.snippet.active({ direction = 1 }) then
+    vim.snippet.jump(1)
+    return
+  end
+  local suggestion = package.loaded["copilot.suggestion"]
+  if suggestion and suggestion.is_visible() then
+    suggestion.accept()
+    return
+  end
+  if vim.fn.pumvisible() == 1 then
+    accept_pum()
+    return
+  end
+  feed("<Tab>")
+end, { desc = "Accept Completion/Snippet/Ghost Text" })
+map({ "i", "s" }, "<S-Tab>", function()
+  if vim.snippet.active({ direction = -1 }) then
+    vim.snippet.jump(-1)
+  elseif vim.fn.pumvisible() == 1 then
+    feed("<C-p>")
+  else
+    feed("<S-Tab>")
+  end
+end, { desc = "Previous Completion/Snippet" })
+map("i", "<C-Space>", function()
+  vim.lsp.completion.get()
+end, { desc = "Trigger Completion" })
+
 map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
 map("n", "<leader>K", "<cmd>norm! K<cr>", { desc = "Keywordprg" })
 

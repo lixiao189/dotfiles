@@ -12,6 +12,17 @@ autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
+-- No completion in prompt/terminal buffers.
+autocmd("BufEnter", {
+  group = augroup("no_autocomplete_special"),
+  callback = function(ev)
+    local bt = vim.bo[ev.buf].buftype
+    if bt == "prompt" or bt == "terminal" then
+      vim.bo[ev.buf].autocomplete = false
+    end
+  end,
+})
+
 -- Highlight yanked text.
 autocmd("TextYankPost", {
   group = augroup("highlight_op"),

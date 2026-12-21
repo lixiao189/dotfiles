@@ -93,7 +93,7 @@ return {
   {
     "neovim/nvim-lspconfig",
     event = "LazyFile",
-    dependencies = { "mason-org/mason.nvim", "saghen/blink.cmp" },
+    dependencies = { "mason-org/mason.nvim" },
     keys = {
       {
         "<leader>cl",
@@ -157,6 +157,62 @@ return {
       if #to_install > 0 or #missing_tools > 0 then
         ensure_installed(to_install, missing_tools)
       end
+
+      -- Debounce requests by 10ms manually: autotrigger hardcodes a 25ms first-open delay.
+      local completion_delay_ms = 10
+      local completion_timer = assert(vim.uv.new_timer())
+      local completion_generation = 0
+      ---@type table<integer, table<string, boolean>>
+      local completion_triggers = {}
+      local function cancel_completion()
+        completion_generation = completion_generation + 1 -- Invalidate callbacks already queued on the main loop.
+        completion_timer:stop()
+      end
+      ---@param buf integer
+      ---@param ctx lsp.CompletionContext
+      local function schedule_completion(buf, ctx)
+        cancel_completion()
+        local id = completion_generation
+        completion_timer:start(
+          completion_delay_ms,
+          0,
+          vim.schedule_wrap(function()
+            if
+              id ~= completion_generation
+              or not vim.api.nvim_buf_is_valid(buf)
+              or vim.api.nvim_get_current_buf() ~= buf
+              or not vim.startswith(vim.api.nvim_get_mode().mode, "i")
+            then
+              return
+            end
+            vim.lsp.completion.get({ ctx = ctx })
+          end)
+        )
+      end
+      local completion_group = vim.api.nvim_create_augroup("config_lsp_completion_debounce", { clear = true })
+      vim.api.nvim_create_autocmd("InsertCharPre", {
+        group = completion_group,
+        callback = function(ev)
+          cancel_completion()
+          local triggers = completion_triggers[ev.buf]
+          if not triggers then
+            return
+          end
+          local trigger_kind = vim.lsp.protocol.CompletionTriggerKind
+          if vim.fn.pumvisible() ~= 0 then
+            schedule_completion(ev.buf, { triggerKind = trigger_kind.TriggerForIncompleteCompletions })
+          elseif triggers[vim.v.char] then
+            schedule_completion(ev.buf, { triggerKind = trigger_kind.TriggerCharacter, triggerCharacter = vim.v.char })
+          end
+        end,
+      })
+      vim.api.nvim_create_autocmd("InsertLeave", { group = completion_group, callback = cancel_completion })
+      vim.api.nvim_create_autocmd("BufUnload", {
+        group = completion_group,
+        callback = function(ev)
+          completion_triggers[ev.buf] = nil
+        end,
+      })
 
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("config_lsp_attach", { clear = true }),
@@ -231,6 +287,26 @@ return {
                 vim.wo[win][0].foldexpr = vim.lsp.foldexpr
               end
             end
+          end
+
+          if client:supports_method("textDocument/completion", buf) and vim.bo[buf].filetype ~= "bigfile" then
+            -- Also trigger on keyword chars, so the menu opens while typing identifiers.
+            local provider = client.server_capabilities.completionProvider
+            local triggers = provider.triggerCharacters or {}
+            local chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+            for i = 1, #chars do
+              local char = chars:sub(i, i)
+              if not vim.tbl_contains(triggers, char) then
+                triggers[#triggers + 1] = char
+              end
+            end
+            provider.triggerCharacters = triggers
+            local buf_triggers = completion_triggers[buf] or {}
+            for _, char in ipairs(triggers) do
+              buf_triggers[char] = true
+            end
+            completion_triggers[buf] = buf_triggers
+            vim.lsp.completion.enable(true, client.id, buf, { autotrigger = false })
           end
         end,
       })
