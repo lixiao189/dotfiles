@@ -48,11 +48,6 @@ if vim.fn.has("mac") == 1 then
     paste = { ["+"] = paste, ["*"] = paste },
   }
 end
-opt.autocomplete = true
--- Delay buffer words past the 10ms LSP debounce so they don't preempt the LSP menu.
-opt.autocompletedelay = 50
-opt.complete = { ".^5", "w^5", "b^5", "u^5" }
-opt.completeopt = { "menuone", "noinsert", "popup", "fuzzy" }
 opt.conceallevel = 0
 opt.confirm = true
 opt.cursorline = false
@@ -68,9 +63,6 @@ opt.laststatus = 3
 opt.linebreak = true
 opt.mouse = "a"
 opt.number = true
-opt.pumborder = "rounded" -- completion popup gets its own border ('winborder' does not apply)
-opt.pumheight = 10
-opt.pummaxwidth = 60
 opt.relativenumber = false
 opt.ruler = false
 opt.scrolloff = 4
