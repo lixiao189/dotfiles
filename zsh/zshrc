@@ -31,7 +31,6 @@ if [[ ! -r $ZINIT_HOME/zinit.zsh ]]; then
 fi
 source $ZINIT_HOME/zinit.zsh
 
-zinit ice blockf
 zinit light zsh-users/zsh-completions
 zinit light jeffreytse/zsh-vi-mode
 
@@ -39,12 +38,14 @@ zinit light jeffreytse/zsh-vi-mode
 autoload -Uz compinit
 # Full rebuild at most once a day; otherwise trust the dump (-C).
 if [[ -n $_cache/zcompdump(#qN.mh+24) ]]; then
-  compinit -d $_cache/zcompdump
+  compinit -i -d $_cache/zcompdump
 else
-  compinit -C -d $_cache/zcompdump
+  compinit -C -i -d $_cache/zcompdump
 fi
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'
+# macOS/BSD uses LSCOLORS; fall back to LS_COLORS so completion menus are colored.
+export LS_COLORS=${LS_COLORS:-'di=01;34:ln=01;36:so=01;35:ex=01;32:pi=40;33:bd=40;33;01:cd=40;33;01:su=37;41:sg=30;43:tw=30;42:ow=34;42:*.tar=01;31:*.gz=01;31:*.zip=01;31:*.jpg=35:*.png=35:*.mp4=35'}
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' group-name ''
 zstyle ':completion:*' verbose yes
@@ -86,11 +87,11 @@ typeset -gA ZSH_HIGHLIGHT_STYLES=(
 zinit ice wait lucid
 zinit light zsh-users/zsh-syntax-highlighting   # keep last
 
-zinit cdreplay -q
+# Tools: zinit fetches the zoxide binary from GitHub releases; atload wires up zsh.
+zinit ice from"gh-r" as"command" bpick"*${CPUTYPE/arm64/aarch64}-apple-darwin*" pick"zoxide" atload'eval "$(zoxide init zsh)"'
+zinit light ajeetdsouza/zoxide
 
-# Tools
-zinit ice wait lucid pick"z.sh"
-zinit light rupa/z
+zinit cdreplay -q
 
 # Prompt and aliases
 source $ZDOTDIR_REAL/prompt.zsh

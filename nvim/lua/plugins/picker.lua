@@ -68,7 +68,6 @@ return {
       { "<leader>ff", pick("files", root), desc = "Find Files (Root Dir)" },
       { "<leader>fF", pick("files"), desc = "Find Files (cwd)" },
       { "<leader>fg", pick("git_files"), desc = "Find Files (git-files)" },
-      { "<leader>fp", pick("zoxide"), desc = "Projects" },
       { "<leader>fr", pick("oldfiles"), desc = "Recent" },
       { "<leader>fR", pick("oldfiles", root), desc = "Recent (cwd)" },
       -- search

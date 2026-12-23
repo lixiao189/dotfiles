@@ -2,7 +2,7 @@
 
 autoload -Uz add-zsh-hook vcs_info
 
-setopt PROMPT_SUBST TRANSIENT_RPROMPT
+setopt PROMPT_SUBST
 
 # Show the venv name ourselves instead of letting activate rewrite PROMPT.
 export VIRTUAL_ENV_DISABLE_PROMPT=1
@@ -31,7 +31,11 @@ _prompt_precmd() {
   print -Pn '\e]2;%~\a'
   return $rc
 }
-_prompt_title_preexec() { print -Pn "\e]2;${1[1,40]//[[:cntrl:]]/} — %~\a" }
+# No -P here: with PROMPT_SUBST it would re-evaluate ${...}/$(...) in the typed command.
+_prompt_title_preexec() {
+  local cmd=${1//[[:cntrl:]]/} dir=${(%):-%~}
+  print -rn -- $'\e]2;'"${cmd[1,40]} — $dir"$'\a'
+}
 
 # Report cwd to the terminal (OSC 7), percent-encoded.
 _prompt_osc7() {

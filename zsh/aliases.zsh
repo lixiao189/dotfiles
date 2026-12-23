@@ -13,9 +13,9 @@ alias grep='grep --color=auto'
 # yazi: cd into the directory yazi was in when it exited.
 y() {
   local tmp cwd
-  tmp=$(mktemp -t "yazi-cwd.XXXXXX")
+  tmp=$(mktemp -t "yazi-cwd.XXXXXX") || return
   yazi "$@" --cwd-file="$tmp"
-  IFS= read -r -d '' cwd < "$tmp"
+  cwd=$(<"$tmp")
   [[ -n $cwd && $cwd != $PWD ]] && builtin cd -- "$cwd"
   rm -f -- "$tmp"
 }

@@ -16,8 +16,7 @@ install_packages() {
         eval "$(/opt/homebrew/bin/brew shellenv)"
     fi
 
-    # fzf/fd/zoxide back the pickers and the <leader>fp project switcher.
-    brew install git neovim vim ripgrep fd fzf zoxide fnm lazygit tree-sitter \
+    brew install git neovim vim ripgrep fd fzf fnm lazygit tree-sitter \
         font-jetbrains-mono-nerd-font
     brew install --cask wezterm ghostty kitty squirrel-app font-sf-mono font-symbols-only-nerd-font
 }
