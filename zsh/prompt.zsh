@@ -15,10 +15,19 @@ zstyle ':vcs_info:git*+set-message:*' hooks git-status
 
 # Append (via %m) '*' for any uncommitted change (staged, unstaged or
 # untracked) and ' ↑N' for commits the upstream doesn't have yet.
+# Uses a single git invocation instead of separate status + rev-list calls.
 +vi-git-status() {
-  local ahead
-  [[ -n $(command git status --porcelain 2>/dev/null | head -n1) ]] && hook_com[misc]+='*'
-  ahead=$(command git rev-list --count '@{upstream}..HEAD' 2>/dev/null)
+  local line dirty=0 ahead=0
+  while IFS= read -r line; do
+    if [[ $line == '# branch.ab '* ]]; then
+      ahead=${${line#\# branch.ab +}%% *}
+    elif [[ $line != '#'* ]]; then
+      dirty=1
+      break
+    fi
+  done < <(command git status --porcelain=v2 --branch 2>/dev/null)
+
+  (( dirty )) && hook_com[misc]+='*'
   (( ahead )) && hook_com[misc]+=" ↑${ahead}"
   return 0   # a non-zero return would skip the remaining hooks
 }
@@ -39,6 +48,7 @@ _prompt_title_preexec() {
 
 # Report cwd to the terminal (OSC 7), percent-encoded.
 _prompt_osc7() {
+  [[ -t 1 && $ZSH_SUBSHELL == 0 ]] || return 0
   setopt localoptions extendedglob no_multibyte
   local c hex url
   for c in ${(s::)PWD}; do
@@ -50,7 +60,8 @@ _prompt_osc7() {
 
 add-zsh-hook preexec _prompt_title_preexec
 add-zsh-hook precmd  _prompt_precmd
-add-zsh-hook precmd  _prompt_osc7
+add-zsh-hook chpwd   _prompt_osc7
+_prompt_osc7   # report initial directory on shell startup
 
 PROMPT2='%F{8}...%f '
 

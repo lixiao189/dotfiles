@@ -1,0 +1,26 @@
+# Copy to ~/.zprofile.local for machine-specific login environment (not tracked in git).
+# Put non-install.sh CLI paths, SDKs, build flags, and proxy settings here.
+# Interactive-only overrides (aliases, functions, keybindings) belong in ~/.zshrc.local.
+
+# PATH: `typeset -U path PATH` is already set in zsh/zprofile, so duplicates are removed
+# automatically. Put higher-priority dirs before `$path` and lower-priority dirs after.
+# path=(
+#   $HOME/.cargo/bin
+#   $HOME/go/bin
+#   $HOME/.bun/bin
+#   /opt/homebrew/opt/llvm/bin
+#   $path
+#   /Applications/WezTerm.app/Contents/MacOS
+# )
+
+# Conditional PATH entry (only when installed on this machine)
+# if [[ -d $HOME/Library/TinyTeX/bin/universal-darwin ]]; then
+#   export TEXLIVE_DOWNLOADER=curl
+#   path=($HOME/Library/TinyTeX/bin/universal-darwin $path)
+# fi
+
+# Third-party shell init scripts
+# [[ -r ~/.orbstack/shell/init.zsh ]] && source ~/.orbstack/shell/init.zsh 2>/dev/null
+
+# Machine-specific environment variables
+# export https_proxy=http://127.0.0.1:7890 http_proxy=http://127.0.0.1:7890 all_proxy=http://127.0.0.1:7890

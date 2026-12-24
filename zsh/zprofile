@@ -1,0 +1,23 @@
+# ~/.zprofile — login shells only: portable environment and PATH.
+# Interactive setup lives in zshrc; machine-specific CLI paths/envs live in ~/.zprofile.local.
+
+# Homebrew (Apple Silicon, then Intel fallback)
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+export HOMEBREW_NO_ENV_HINTS=1
+export HOMEBREW_CORE_GIT_REMOTE="https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git"
+export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"
+export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"
+
+# PATH: keep entries unique; first entry wins.
+typeset -U path PATH
+path=(
+  $HOME/.local/bin
+  $path
+)
+
+# Machine-local overrides (not tracked): ad-hoc toolchains, SDKs, local CLI paths, proxy, etc.
+[[ -r ~/.zprofile.local ]] && source ~/.zprofile.local

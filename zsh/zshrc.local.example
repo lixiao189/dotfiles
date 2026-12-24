@@ -1,0 +1,13 @@
+# Copy to ~/.zshrc.local for machine-specific interactive overrides (not tracked in git).
+# Put local aliases, functions, and keybindings here.
+# PATH and login environment variables belong in ~/.zprofile.local instead.
+
+# Local aliases
+# alias s='TERM=xterm-256color ssh'
+
+# Local interactive functions or tool hooks
+# (( $+commands[direnv] )) && eval "$(direnv hook zsh)"
+# if (( $+commands[fnm] )); then
+#   eval "$(fnm env --use-on-cd --shell zsh)"
+#   (( $+functions[_fnm_autoload_hook] )) && _fnm_autoload_hook
+# fi
