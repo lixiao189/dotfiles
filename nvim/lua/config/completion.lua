@@ -50,6 +50,66 @@ end
 
 local group = vim.api.nvim_create_augroup("config_completion", { clear = true })
 
+-- The PUM can keep filtering the same response as the user types.
+-- Its edit range still refers to the line at request time.
+local completion_context = {}
+vim.api.nvim_create_autocmd("LspRequest", {
+  group = group,
+  callback = function(ev)
+    local request = ev.data.request
+    if request.method ~= "textDocument/completion" or request.type ~= "pending" then
+      return
+    end
+    if ev.buf ~= vim.api.nvim_get_current_buf() or vim.api.nvim_get_mode().mode:sub(1, 1) ~= "i" then
+      return
+    end
+    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    local contexts = completion_context[ev.buf] or {}
+    contexts[ev.data.client_id] = { row = row, col = col, line = vim.api.nvim_get_current_line() }
+    completion_context[ev.buf] = contexts
+  end,
+})
+
+-- Native completion replaces up to the cursor, even when the edit extends past it.
+local function fix_completion_range(buf)
+  local completed = vim.v.completed_item
+  local data = vim.tbl_get(completed, "user_data", "nvim", "lsp")
+  local ctx = data and vim.tbl_get(completion_context, buf, data.client_id)
+  if not ctx then
+    return
+  end
+  local item = data.completion_item
+  local edit = item and item.textEdit
+  local range = edit and edit.range
+  if
+    not range
+    or item.insertTextFormat == vim.lsp.protocol.InsertTextFormat.Snippet
+    or completed.word ~= edit.newText
+  then
+    return
+  end
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local client = vim.lsp.get_client_by_id(data.client_id)
+  if not client or row ~= ctx.row or range.start.line ~= row - 1 or range["end"].line ~= row - 1 then
+    return
+  end
+  local encoding = client.offset_encoding
+  local finish = vim.str_byteindex(ctx.line, encoding, range["end"].character, false)
+  if finish <= ctx.col or vim.str_utfindex(ctx.line, encoding, finish) ~= range["end"].character then
+    return
+  end
+  local start = col - #completed.word
+  if start < 0 or start > ctx.col or vim.str_utfindex(ctx.line, encoding, start) ~= range.start.character then
+    return
+  end
+  -- Items have no request ID. Require the entire expected PUM result before deleting anything.
+  local suffix = ctx.line:sub(ctx.col + 1, finish)
+  local expected = ctx.line:sub(1, start) .. completed.word .. ctx.line:sub(ctx.col + 1)
+  if vim.endswith(completed.word, suffix) and vim.api.nvim_get_current_line() == expected then
+    vim.api.nvim_buf_set_text(buf, row - 1, col, row - 1, col + #suffix, { "" })
+  end
+end
+
 -- No completion in prompt/terminal buffers.
 vim.api.nvim_create_autocmd("BufEnter", {
   group = group,
@@ -101,9 +161,15 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 
 vim.api.nvim_create_autocmd("CompleteDone", {
   group = group,
-  callback = function()
+  callback = function(ev)
     local reason = vim.v.event.reason
+    if reason == "accept" then
+      fix_completion_range(ev.buf)
+    end
+    -- Refreshing an incomplete menu discards the old PUM after the new request.
+    -- Keep that request's snapshot for the replacement menu.
     if reason == "cancel" or reason == "accept" then
+      completion_context[ev.buf] = nil
       suppressed_done = true
     end
   end,
@@ -171,7 +237,8 @@ vim.api.nvim_create_autocmd("TextChangedI", {
 
 vim.api.nvim_create_autocmd("InsertLeave", {
   group = group,
-  callback = function()
+  callback = function(ev)
+    completion_context[ev.buf] = nil
     cancel_completion()
     last_pos = nil
     inserted_char = false
@@ -183,6 +250,7 @@ vim.api.nvim_create_autocmd("BufUnload", {
   group = group,
   callback = function(ev)
     completion_triggers[ev.buf] = nil
+    completion_context[ev.buf] = nil
   end,
 })
 
