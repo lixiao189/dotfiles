@@ -71,7 +71,7 @@ return {
     config = function(_, opts)
       local transparent = require("transparent")
       transparent.setup(opts)
-      transparent.clear_prefix("NERDTree")
+      transparent.clear_prefix("NvimTree")
       transparent.clear_prefix("WhichKey")
       if not vim.g.transparent_enabled then
         transparent.toggle(true)

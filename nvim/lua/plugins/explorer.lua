@@ -1,48 +1,47 @@
 local util = require("config.util")
 
----@param dir? string
-local function nerdtree(dir)
-  return function()
-    if dir then
-      vim.cmd("NERDTreeToggle " .. vim.fn.fnameescape(dir))
-    else
-      vim.cmd("NERDTreeToggle")
-    end
-  end
+local function toggle_root()
+  require("nvim-tree.api").tree.toggle({ path = util.root() })
+end
+
+local function toggle_cwd()
+  require("nvim-tree.api").tree.toggle({ path = vim.fn.getcwd() })
 end
 
 return {
   {
-    "preservim/nerdtree",
-    cmd = { "NERDTree", "NERDTreeToggle", "NERDTreeFocus", "NERDTreeFind" },
-    dependencies = { "Xuyuanp/nerdtree-git-plugin" },
+    "nvim-tree/nvim-tree.lua",
+    -- Let nvim-tree handle the first BufEnter when starting with a directory.
+    lazy = vim.fn.isdirectory(vim.fn.argv(0)) == 0,
+    cmd = { "NvimTreeOpen", "NvimTreeToggle", "NvimTreeFocus", "NvimTreeFindFile", "NvimTreeFindFileToggle" },
     keys = {
-      { "<leader>e", nerdtree(util.root()), desc = "Explorer NERDTree (Root Dir)" },
-      { "<leader>E", nerdtree(), desc = "Explorer NERDTree (cwd)" },
-      { "<leader>fe", nerdtree(util.root()), desc = "Explorer NERDTree (Root Dir)" },
-      { "<leader>fE", nerdtree(), desc = "Explorer NERDTree (cwd)" },
+      { "<leader>e", toggle_root, desc = "Explorer NvimTree (Root Dir)" },
+      { "<leader>E", toggle_cwd, desc = "Explorer NvimTree (cwd)" },
+      { "<leader>fe", toggle_root, desc = "Explorer NvimTree (Root Dir)" },
+      { "<leader>fE", toggle_cwd, desc = "Explorer NvimTree (cwd)" },
     },
-    init = function()
-      -- NERDTree reads these globals when the plugin is sourced, so set them in `init`.
-      vim.g.NERDTreeShowHidden = 1
-      vim.g.NERDTreeMinimalUI = 1
-      vim.g.NERDTreeDirSlash = 1
-      vim.g.NERDTreeWinSize = 30
-      vim.g.NERDTreeGitStatusUseNerdFonts = 1
-      vim.g.NERDTreeGitStatusUpdateOnWrite = 1
-
-      -- Open the tree on `nvim <dir>` instead of a netrw-less empty buffer.
-      vim.api.nvim_create_autocmd("BufEnter", {
-        group = vim.api.nvim_create_augroup("config_nerdtree_start_directory", { clear = true }),
-        desc = "Start NERDTree with directory",
-        once = true,
-        callback = function()
-          local stats = vim.uv.fs_stat(vim.fn.argv(0))
-          if stats and stats.type == "directory" then
-            vim.cmd("NERDTreeToggle " .. vim.fn.fnameescape(vim.fn.argv(0)))
-          end
-        end,
-      })
-    end,
+    opts = {
+      view = { width = 30 },
+      filters = { dotfiles = false, git_ignored = false },
+      renderer = {
+        add_trailing = true,
+        highlight_git = "name",
+        icons = {
+          show = { file = false, folder = false },
+          glyphs = {
+            git = {
+              unstaged = "M",
+              staged = "S",
+              unmerged = "U",
+              renamed = "R",
+              untracked = "?",
+              deleted = "D",
+              ignored = "!",
+            },
+          },
+        },
+      },
+      git = { enable = true },
+    },
   },
 }
