@@ -9,8 +9,8 @@ require("vim._core.ui2").enable({})
 local opt = vim.opt
 
 opt.autowrite = true
--- Sync with system clipboard, except over SSH where OSC 52 is used on demand
-opt.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus"
+-- Keep deletes/cuts in the unnamed register; yanks sync to `+` via TextYankPost.
+opt.clipboard = ""
 
 -- Async pbcopy: the stock provider blocks ~7ms on every yank/delete.
 if vim.fn.has("mac") == 1 then
