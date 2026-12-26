@@ -6,7 +6,7 @@ opt.autocomplete = true
 -- Delay buffer words past the 10ms LSP debounce so they don't preempt the LSP menu.
 opt.autocompletedelay = 50
 opt.complete = { ".^5", "w^5", "b^5", "u^5" }
-opt.completeopt = { "menuone", "noinsert", "fuzzy" }
+opt.completeopt = { "menuone", "noinsert" }
 opt.pumborder = "rounded" -- completion popup gets its own border ('winborder' does not apply)
 opt.pumheight = 10
 opt.pummaxwidth = 60
