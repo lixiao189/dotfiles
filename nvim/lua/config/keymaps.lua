@@ -139,6 +139,45 @@ map("n", "<leader>xq", function()
     vim.notify(err, vim.log.levels.ERROR)
   end
 end, { desc = "Quickfix List" })
+
+---@param buf integer
+---@param pos integer[]
+---@param line string
+---@param note? string
+local function qf_append(buf, pos, line, note)
+  local text = (note and note ~= "") and (note .. " | " .. line) or line
+  vim.fn.setqflist({}, "a", {
+    items = { { bufnr = buf, lnum = pos[1], col = pos[2] + 1, text = text } },
+  })
+  local total = vim.fn.getqflist({ size = 0 }).size
+  vim.notify(("Quickfix: added (%d total)"):format(total))
+end
+
+map("n", "<leader>xa", function()
+  if vim.bo.buftype ~= "" then
+    vim.notify("Quickfix: cannot add special buffer", vim.log.levels.WARN)
+    return
+  end
+  qf_append(vim.api.nvim_get_current_buf(), vim.api.nvim_win_get_cursor(0), vim.trim(vim.api.nvim_get_current_line()))
+end, { desc = "Add Line to Quickfix" })
+map("n", "<leader>xA", function()
+  if vim.bo.buftype ~= "" then
+    vim.notify("Quickfix: cannot add special buffer", vim.log.levels.WARN)
+    return
+  end
+  local buf = vim.api.nvim_get_current_buf()
+  local pos = vim.api.nvim_win_get_cursor(0)
+  local line = vim.trim(vim.api.nvim_get_current_line())
+  vim.ui.input({ prompt = "Quickfix note: " }, function(input)
+    if input ~= nil then
+      qf_append(buf, pos, line, input)
+    end
+  end)
+end, { desc = "Add Line to Quickfix (with Note)" })
+map("n", "<leader>xc", function()
+  vim.fn.setqflist({}, " ", { nr = "$", items = {}, title = "Notes" })
+  vim.notify("Quickfix: new list")
+end, { desc = "New Quickfix List" })
 map("n", "<leader>xx", function()
   vim.diagnostic.setqflist()
 end, { desc = "Diagnostics (Quickfix)" })
@@ -151,6 +190,12 @@ end, { desc = "Previous Quickfix" })
 map("n", "]q", function()
   pcall(vim.cmd.cnext)
 end, { desc = "Next Quickfix" })
+map("n", "[Q", function()
+  pcall(vim.cmd.colder)
+end, { desc = "Older Quickfix List" })
+map("n", "]Q", function()
+  pcall(vim.cmd.cnewer)
+end, { desc = "Newer Quickfix List" })
 
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
 local function diag_jump(count, severity)

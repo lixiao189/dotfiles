@@ -38,6 +38,31 @@ end
 
 local no_preview = { preview = { hidden = true } }
 
+---@param selected string[]
+---@param opts table
+local function append_to_qf(selected, opts)
+  local path = require("fzf-lua.path")
+  local items = {}
+  for _, entry in ipairs(selected) do
+    local file = path.entry_to_file(entry, opts)
+    local text = file.stripped and file.stripped:match(":%d+:%d?%d?%d?%d?:?(.*)$") or ""
+    items[#items + 1] = {
+      bufnr = file.bufnr,
+      filename = file.bufname or file.path or file.uri,
+      lnum = file.line or 1,
+      col = file.col or 1,
+      valid = 1,
+      text = text,
+    }
+  end
+  if #items == 0 then
+    return
+  end
+  vim.fn.setqflist({}, "a", { items = items })
+  local total = vim.fn.getqflist({ size = 0 }).size
+  vim.notify(("Quickfix: +%d (%d total)"):format(#items, total))
+end
+
 ---@param extra? table
 ---@return table
 local function file_picker(extra)
@@ -159,6 +184,12 @@ return {
           ["<C-/>"] = "toggle-preview",
           ["<C-u>"] = "preview-page-up",
           ["<C-d>"] = "preview-page-down",
+        },
+      },
+      actions = {
+        files = {
+          true,
+          ["alt-a"] = append_to_qf,
         },
       },
       files = file_picker({ cwd_prompt = false }),
