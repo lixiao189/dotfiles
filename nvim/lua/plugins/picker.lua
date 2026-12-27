@@ -43,7 +43,6 @@ local no_preview = { preview = { hidden = true } }
 local function file_picker(extra)
   return vim.tbl_extend("force", {
     cwd_header = false,
-    formatter = "path.filename_first",
     winopts = no_preview,
   }, extra or {})
 end
