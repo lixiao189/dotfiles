@@ -1,11 +1,11 @@
 local util = require("config.util")
 
 local function toggle_root()
-  require("nvim-tree.api").tree.toggle({ path = util.root() })
+  require("nvim-tree.api").tree.toggle({ path = util.root(), find_file = true })
 end
 
 local function toggle_cwd()
-  require("nvim-tree.api").tree.toggle({ path = vim.fn.getcwd() })
+  require("nvim-tree.api").tree.toggle({ path = vim.fn.getcwd(), find_file = true })
 end
 
 return {
@@ -22,6 +22,7 @@ return {
     },
     opts = {
       view = { width = 30 },
+      update_focused_file = { enable = true },
       filters = { dotfiles = false, git_ignored = false },
       renderer = {
         add_trailing = true,
