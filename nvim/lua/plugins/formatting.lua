@@ -31,6 +31,7 @@ return {
   opts = {
     default_format_opts = { lsp_format = "fallback", timeout_ms = 3000 },
     formatters_by_ft = {
+      tex = { "tex-fmt" },
       lua = { "stylua" },
       sh = { "shfmt" },
       bash = { "shfmt" },
@@ -49,6 +50,9 @@ return {
       markdown = prettier,
       css = prettier,
       html = prettier,
+    },
+    formatters = {
+      ["tex-fmt"] = { append_args = { "--nowrap", "--format-tables", "--format-math" } },
     },
     -- C/C++ has no formatter here: `lsp_format = "fallback"` hands it to clangd,
     -- which honors a project `.clang-format` or its own preset (LLVM).
