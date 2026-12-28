@@ -145,7 +145,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
       buf_triggers[char] = true
     end
     completion_triggers[buf] = buf_triggers
-    vim.lsp.completion.enable(true, client.id, buf, { autotrigger = false })
+    local opts = { autotrigger = false }
+    if client.name == "texlab" and vim.bo[buf].filetype == "tex" then
+      opts.convert = require("config.latex").convert
+    end
+    vim.lsp.completion.enable(true, client.id, buf, opts)
   end,
 })
 

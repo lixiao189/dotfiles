@@ -75,4 +75,37 @@ function M.enter()
   return true
 end
 
+local arguments = {}
+for cmd in
+  ("textbf textit emph texttt section subsection subsubsection sqrt includegraphics label ref eqref cite begin"):gmatch(
+    "%S+"
+  )
+do
+  arguments[cmd] = "{$1}$0"
+end
+arguments.frac = "{$1}{$2}$0"
+arguments.href = arguments.frac
+
+-- Native LSP completion keeps the original item for snippet expansion on accept.
+function M.convert(item)
+  local args = arguments[item.label]
+  local edit = item.textEdit
+  if not args or not edit or edit.newText ~= item.label or item.insertTextFormat == 2 then
+    return {}
+  end
+  local col = api.nvim_win_get_cursor(0)[2]
+  local line = api.nvim_get_current_line()
+  if
+    not line:sub(1, col):match("\\%a*$")
+    or line:sub(col + 1):match("^%a")
+    or line:sub(col + 1):match("^%s*[*%[{]")
+    or literal()
+  then
+    return {}
+  end
+  item.insertTextFormat = vim.lsp.protocol.InsertTextFormat.Snippet
+  edit.newText = edit.newText .. args
+  return {}
+end
+
 return M
