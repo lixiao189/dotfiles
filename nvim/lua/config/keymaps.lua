@@ -200,7 +200,13 @@ end, { desc = "Newer Quickfix List" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
 local function diag_jump(count, severity)
   return function()
-    vim.diagnostic.jump({ count = count, float = true, severity = severity and vim.diagnostic.severity[severity] })
+    vim.diagnostic.jump({
+      count = count,
+      severity = severity and vim.diagnostic.severity[severity],
+      on_jump = function(_, bufnr)
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+      end,
+    })
   end
 end
 map("n", "]d", diag_jump(1), { desc = "Next Diagnostic" })

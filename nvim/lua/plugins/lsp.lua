@@ -115,6 +115,7 @@ return {
         ruff = {},
         rust_analyzer = {},
         sourcekit = { mason = false }, -- ships with Xcode
+        texlab = {},
         tombi = {},
         vtsls = {},
         yamlls = {},

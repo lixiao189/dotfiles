@@ -79,6 +79,10 @@ return {
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("config_treesitter", { clear = true }),
       callback = function(ev)
+        -- VimTeX owns syntax and indentation.
+        if ev.match == "tex" then
+          return
+        end
         local lang = vim.treesitter.language.get_lang(ev.match)
         if not lang or vim.bo[ev.buf].buftype ~= "" or attach(ev.buf, lang) then
           return

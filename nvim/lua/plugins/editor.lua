@@ -140,6 +140,13 @@ return {
       delay = 300,
       win = { border = "rounded" },
       spec = {
+        {
+          "<LocalLeader>l",
+          group = "vimtex",
+          cond = function()
+            return vim.bo.filetype == "tex"
+          end,
+        },
         { "<Leader><Tab>", group = "tabs" },
         { "<Leader>a", group = "ai", mode = { "n", "x" } },
         { "<Leader>b", group = "buffer" },
