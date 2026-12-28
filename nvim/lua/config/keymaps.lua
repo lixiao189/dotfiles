@@ -77,6 +77,9 @@ map("i", "<CR>", function()
     accept_pum()
     return
   end
+  if vim.bo.filetype == "tex" and require("config.latex").enter() then
+    return
+  end
   local ok, pairs = pcall(require, "mini.pairs")
   if ok then
     vim.api.nvim_feedkeys(pairs.cr(), "in", false)

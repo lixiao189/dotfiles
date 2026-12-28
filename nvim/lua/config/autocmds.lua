@@ -110,6 +110,7 @@ autocmd("FileType", {
     "sass",
     "scss",
     "svelte",
+    "tex",
     "toml",
     "typescript",
     "typescriptreact",
