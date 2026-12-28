@@ -3,7 +3,7 @@
 local opt = vim.opt
 
 opt.autocomplete = true
--- Delay buffer words past the 10ms LSP debounce so they don't preempt the LSP menu.
+-- Give automatic keyword completion a short delay.
 opt.autocompletedelay = 50
 opt.complete = { ".^5", "w^5", "b^5", "u^5" }
 opt.completeopt = { "menuone", "noinsert" }
@@ -26,6 +26,60 @@ local function cancel_completion()
   completion_timer:stop()
 end
 
+-- Native completion merges previous menu entries before the new LSP results.
+-- Keep the original keyword order even though table.sort is unstable.
+local word_order = {}
+local selected_word
+local dismissed = false
+
+-- Let native keyword collection finish before even a fast server replies.
+-- autocompletedelay is global, so scope the change to the insert session.
+local saved_delay
+local function start_keyword_completion()
+  if not saved_delay then
+    saved_delay = vim.o.autocompletedelay
+    vim.o.autocompletedelay = 0
+  end
+end
+local function compare_completion(a, b)
+  local left = vim.tbl_get(a, "user_data", "nvim", "lsp", "completion_item")
+  local right = vim.tbl_get(b, "user_data", "nvim", "lsp", "completion_item")
+  if left and right then
+    local x = left.sortText ~= "" and left.sortText or left.label
+    local y = right.sortText ~= "" and right.sortText or right.label
+    if x ~= y then
+      return x < y
+    end
+    return left.label < right.label
+  end
+  if left or right then
+    return left ~= nil
+  end
+  return (word_order[a.word] or math.huge) < (word_order[b.word] or math.huge)
+end
+
+local function request_completion(ctx)
+  local menu = vim.fn.complete_info({ "mode", "selected", "auto" })
+  if menu.mode == "keyword" and menu.selected >= 0 then
+    return
+  end
+  -- get() skips requests while a complete keyword menu is visible. Temporarily
+  -- clear only automatic, unselected words, then restore them during the request.
+  if menu.mode == "keyword" and menu.auto == 1 and vim.fn.pumvisible() == 1 then
+    local matches = vim.fn.complete_info({ "matches" }).matches
+    local prefix = vim.api.nvim_get_current_line():sub(1, vim.api.nvim_win_get_cursor(0)[2])
+    local start = vim.fn.match(prefix, [[\k*$]]) + 1
+    vim.fn.complete(start, {})
+    vim.lsp.completion.get({ ctx = ctx })
+    local opts = vim.opt_local.completeopt:get()
+    vim.opt_local.completeopt:append("noselect")
+    vim.fn.complete(start, matches)
+    vim.opt_local.completeopt = opts
+  else
+    vim.lsp.completion.get({ ctx = ctx })
+  end
+end
+
 ---@param buf integer
 ---@param ctx lsp.CompletionContext
 local function schedule_completion(buf, ctx)
@@ -43,7 +97,7 @@ local function schedule_completion(buf, ctx)
       then
         return
       end
-      vim.lsp.completion.get({ ctx = ctx })
+      request_completion(ctx)
     end)
   )
 end
@@ -110,6 +164,60 @@ local function fix_completion_range(buf)
   end
 end
 
+vim.api.nvim_create_autocmd("CompleteDonePre", {
+  group = group,
+  callback = function(ev)
+    if completion_triggers[ev.buf] then
+      local item = vim.fn.complete_info({ "completed" }).completed
+      selected_word = item and word_order[item.word] and item.word or nil
+    end
+  end,
+})
+
+-- A slow server can refresh the menu after the user navigates or cancels.
+-- CompleteChanged runs under textlock, so adjust only the same menu on the next tick.
+vim.api.nvim_create_autocmd("CompleteChanged", {
+  group = group,
+  callback = function(ev)
+    if not completion_triggers[ev.buf] then
+      return
+    end
+    local info = vim.fn.complete_info({ "mode", "selected", "completed" })
+    if info.mode == "keyword" then
+      word_order = {}
+      for i, item in ipairs(vim.fn.complete_info({ "matches" }).matches) do
+        word_order[item.word] = i
+      end
+    elseif info.mode ~= "eval" then
+      return
+    end
+    local word = selected_word
+    selected_word = nil
+    if dismissed or (word and info.selected == 0 and info.completed and info.completed.word ~= word) then
+      local generation = completion_generation
+      vim.schedule(function()
+        if
+          generation ~= completion_generation
+          or ev.buf ~= vim.api.nvim_get_current_buf()
+          or vim.fn.pumvisible() == 0
+        then
+          return
+        end
+        if dismissed then
+          vim.fn.complete(vim.api.nvim_win_get_cursor(0)[2] + 1, {})
+        elseif word and vim.fn.complete_info({ "selected" }).selected == 0 then
+          for i, item in ipairs(vim.fn.complete_info({ "matches" }).matches) do
+            if item.word == word then
+              vim.api.nvim_select_popupmenu_item(i - 1, false, false, {})
+              break
+            end
+          end
+        end
+      end)
+    end
+  end,
+})
+
 -- No completion in prompt/terminal buffers.
 vim.api.nvim_create_autocmd("BufEnter", {
   group = group,
@@ -145,7 +253,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
       buf_triggers[char] = true
     end
     completion_triggers[buf] = buf_triggers
-    local opts = { autotrigger = false }
+    if buf == vim.api.nvim_get_current_buf() and vim.api.nvim_get_mode().mode:sub(1, 1) == "i" then
+      start_keyword_completion()
+    end
+    local opts = { autotrigger = false, cmp = compare_completion }
     if client.name == "texlab" and vim.bo[buf].filetype == "tex" then
       opts.convert = require("config.latex").convert
     end
@@ -156,6 +267,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 vim.api.nvim_create_autocmd("InsertEnter", {
   group = group,
   callback = function(ev)
+    if completion_triggers[ev.buf] then
+      start_keyword_completion()
+    end
     inserted_char = false
     suppressed_done = false
     local row, col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -169,11 +283,21 @@ vim.api.nvim_create_autocmd("CompleteDone", {
     local reason = vim.v.event.reason
     if reason == "accept" then
       fix_completion_range(ev.buf)
+      if vim.bo[ev.buf].filetype == "tex" then
+        local data = vim.tbl_get(vim.v.completed_item, "user_data", "nvim", "lsp")
+        local client = data and vim.lsp.get_client_by_id(data.client_id)
+        if client and client.name == "texlab" then
+          require("config.latex").complete_environment(data.completion_item)
+        end
+      end
     end
     -- Refreshing an incomplete menu discards the old PUM after the new request.
     -- Keep that request's snapshot for the replacement menu.
     if reason == "cancel" or reason == "accept" then
+      cancel_completion()
       completion_context[ev.buf] = nil
+      selected_word = nil
+      dismissed = true
       suppressed_done = true
     end
   end,
@@ -182,6 +306,8 @@ vim.api.nvim_create_autocmd("CompleteDone", {
 vim.api.nvim_create_autocmd("InsertCharPre", {
   group = group,
   callback = function(ev)
+    selected_word = nil
+    dismissed = false
     inserted_char = true
     suppressed_done = false
     cancel_completion()
@@ -234,6 +360,7 @@ vim.api.nvim_create_autocmd("TextChangedI", {
     end
     local char = vim.api.nvim_get_current_line():sub(col, col)
     if triggers[char] then
+      dismissed = false
       schedule_completion(ev.buf, { triggerKind = vim.lsp.protocol.CompletionTriggerKind.Invoked })
     end
   end,
@@ -242,8 +369,15 @@ vim.api.nvim_create_autocmd("TextChangedI", {
 vim.api.nvim_create_autocmd("InsertLeave", {
   group = group,
   callback = function(ev)
+    if saved_delay then
+      vim.o.autocompletedelay = saved_delay
+      saved_delay = nil
+    end
     completion_context[ev.buf] = nil
     cancel_completion()
+    selected_word = nil
+    dismissed = false
+    word_order = {}
     last_pos = nil
     inserted_char = false
     suppressed_done = false
