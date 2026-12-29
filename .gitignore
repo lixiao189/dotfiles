@@ -2,3 +2,6 @@
 nvim.log
 
 ranger/plugins
+
+/mpv/watch_later/
+/mpv/*.log

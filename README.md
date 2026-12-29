@@ -1,6 +1,6 @@
 # My dotfiles config backup
 
-Config files back up for zsh, neovim, wezterm, ghostty, kitty, rime, etc.
+Config files back up for zsh, neovim, wezterm, ghostty, kitty, mpv, rime, etc.
 
 Git clone this repo to your home directory.
 

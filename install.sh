@@ -43,6 +43,7 @@ link_configs() {
     link "$DOTFILES/nvim"          ~/.config/nvim
     link "$DOTFILES/ghostty"       ~/.config/ghostty
     link "$DOTFILES/kitty"         ~/.config/kitty
+    link "$DOTFILES/mpv"           ~/.config/mpv
     link "$DOTFILES/wezterm.lua"   ~/.wezterm.lua
     link "$DOTFILES/zsh/zshrc"     ~/.zshrc
     link "$DOTFILES/zsh/zprofile"  ~/.zprofile
