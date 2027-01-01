@@ -3,11 +3,6 @@
 
 # Theme
 theme = light:Xcode Light,dark:Xcode Dark
-background-opacity = 0.90
-background-blur = macos-glass-regular
-background-opacity-cells = true
-unfocused-split-opacity = 0.85
-minimum-contrast = 1.1
 
 # Font
 font-family = SF Mono
