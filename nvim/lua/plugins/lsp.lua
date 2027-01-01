@@ -230,10 +230,13 @@ return {
           then
             vim.lsp.semantic_tokens.enable(true, { bufnr = buf })
             vim.treesitter.stop(buf)
-            vim.bo[buf].syntax = ""
+            local ft = vim.bo[buf].filetype
+            if ft ~= "" and ft ~= "bigfile" and vim.bo[buf].syntax == "" then
+              vim.bo[buf].syntax = ft
+            end
           end
 
-          if client:supports_method("textDocument/foldingRange", buf) then
+          if vim.bo[buf].filetype ~= "bigfile" and client:supports_method("textDocument/foldingRange", buf) then
             for _, win in ipairs(vim.fn.win_findbuf(buf)) do
               vim.wo[win][0].foldmethod = "expr"
               vim.wo[win][0].foldexpr = vim.lsp.foldexpr

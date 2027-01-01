@@ -18,11 +18,11 @@ vim.filetype.add({
         if size <= 0 then
           return
         end
-        if size > 1.5 * 1024 * 1024 then
+        if size > 5 * 1024 * 1024 then
           return "bigfile"
         end
         local lines = vim.api.nvim_buf_line_count(buf)
-        if lines > 0 and (size - lines) / lines > 1000 then
+        if lines > 0 and (size - lines) / lines > 2000 then
           return "bigfile"
         end
       end,
@@ -36,11 +36,12 @@ autocmd("FileType", {
   pattern = "bigfile",
   callback = function(ev)
     vim.b[ev.buf].minipairs_disable = true
+    vim.treesitter.stop(ev.buf)
     vim.bo[ev.buf].syntax = ""
     vim.bo[ev.buf].swapfile = false
     vim.bo[ev.buf].undofile = false
     for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
-      vim.wo[win][0].foldmethod = "manual"
+      vim.wo[win][0].foldmethod = "indent"
       vim.wo[win][0].conceallevel = 0
     end
   end,
