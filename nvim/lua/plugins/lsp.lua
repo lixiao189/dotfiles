@@ -124,7 +124,6 @@ return {
       tools = { "stylua", "shfmt", "gofumpt", "goimports", "prettier", "gersemi" },
     },
     config = function(_, opts)
-      vim.lsp.semantic_tokens.enable(false)
       vim.diagnostic.config({
         underline = true,
         update_in_insert = false,
@@ -225,12 +224,19 @@ return {
             vim.lsp.linked_editing_range.enable(true, { client_id = client.id })
           end
 
-          if client:supports_method("textDocument/foldingRange", buf) and vim.bo[buf].filetype ~= "bigfile" then
+          if
+            client:supports_method("textDocument/semanticTokens/full", buf)
+            or client:supports_method("textDocument/semanticTokens/range", buf)
+          then
+            vim.lsp.semantic_tokens.enable(true, { bufnr = buf })
+            vim.treesitter.stop(buf)
+            vim.bo[buf].syntax = ""
+          end
+
+          if client:supports_method("textDocument/foldingRange", buf) then
             for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-              if vim.wo[win].foldmethod ~= "manual" then
-                vim.wo[win][0].foldmethod = "expr"
-                vim.wo[win][0].foldexpr = vim.lsp.foldexpr
-              end
+              vim.wo[win][0].foldmethod = "expr"
+              vim.wo[win][0].foldexpr = vim.lsp.foldexpr
             end
           end
         end,
