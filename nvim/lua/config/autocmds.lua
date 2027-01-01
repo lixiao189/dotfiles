@@ -3,6 +3,49 @@ local function augroup(name)
 end
 local autocmd = vim.api.nvim_create_autocmd
 
+-- Detect very large or minified files early so LSP, Treesitter, and syntax stay off.
+vim.filetype.add({
+  pattern = {
+    [".*"] = {
+      function(path, buf)
+        if not path or not buf or vim.bo[buf].filetype == "bigfile" then
+          return
+        end
+        if path ~= vim.fs.normalize(vim.api.nvim_buf_get_name(buf)) then
+          return
+        end
+        local size = vim.fn.getfsize(path)
+        if size <= 0 then
+          return
+        end
+        if size > 1.5 * 1024 * 1024 then
+          return "bigfile"
+        end
+        local lines = vim.api.nvim_buf_line_count(buf)
+        if lines > 0 and (size - lines) / lines > 1000 then
+          return "bigfile"
+        end
+      end,
+      { priority = math.huge },
+    },
+  },
+})
+
+autocmd("FileType", {
+  group = augroup("bigfile"),
+  pattern = "bigfile",
+  callback = function(ev)
+    vim.b[ev.buf].minipairs_disable = true
+    vim.bo[ev.buf].syntax = ""
+    vim.bo[ev.buf].swapfile = false
+    vim.bo[ev.buf].undofile = false
+    for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+      vim.wo[win][0].foldmethod = "manual"
+      vim.wo[win][0].conceallevel = 0
+    end
+  end,
+})
+
 autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = augroup("checktime"),
   callback = function()
