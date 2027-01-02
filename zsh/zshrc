@@ -56,8 +56,27 @@ unset _km
 (( $+commands[fzf] )) && source <(fzf --zsh)
 
 # Tools: zinit fetches the zoxide binary from GitHub releases; atload wires up zsh.
-zinit ice from"gh-r" as"command" bpick"*${CPUTYPE/arm64/aarch64}-apple-darwin*" pick"zoxide" atload'eval "$(zoxide init zsh)"'
-zinit light ajeetdsouza/zoxide
+# Upstream only publishes static-linked musl tarballs for Linux (works on both glibc and musl).
+_zoxide_arch=$CPUTYPE
+case $_zoxide_arch in
+  arm64)   _zoxide_arch=aarch64 ;;
+  amd64)   _zoxide_arch=x86_64 ;;
+  riscv64) _zoxide_arch=riscv64gc ;;
+  armv7l)  _zoxide_arch=armv7 ;;
+esac
+case $OSTYPE in
+  darwin*)        _zoxide_bpick="*${_zoxide_arch}-apple-darwin.tar.gz" ;;
+  linux-android*) _zoxide_bpick="*${_zoxide_arch}-linux-android.tar.gz" ;;
+  linux*)         _zoxide_bpick="*${_zoxide_arch}-unknown-linux-musl*.tar.gz" ;;
+  *)              _zoxide_bpick="" ;;
+esac
+if [[ -n $_zoxide_bpick ]]; then
+  zinit ice from"gh-r" as"command" bpick"$_zoxide_bpick" pick"zoxide" atload'eval "$(zoxide init zsh)"'
+  zinit light ajeetdsouza/zoxide
+elif (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+unset _zoxide_arch _zoxide_bpick
 
 # Deferred (turbo): load right after the first prompt is drawn, in deterministic order.
 zinit ice wait'0a' lucid atload'_zsh_autosuggest_start'
