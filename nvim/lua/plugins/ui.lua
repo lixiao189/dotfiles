@@ -39,6 +39,8 @@ return {
     priority = 900,
     opts = {
       extra_groups = {
+        "WinBar",
+        "WinBarNC",
         "NormalFloat",
         "FloatBorder",
         "FloatTitle",
