@@ -59,17 +59,15 @@ autocmd("TextYankPost", {
 })
 
 -- Sync yanks (y/yy/Y) to system clipboard without polluting it on deletes/cuts (d/dd/x/c).
-if not vim.env.SSH_CONNECTION then
-  autocmd("TextYankPost", {
-    group = augroup("yank_to_clipboard"),
-    callback = function()
-      local ev = vim.v.event
-      if ev.operator == "y" and ev.regname == "" then
-        vim.fn.setreg("+", ev.regcontents, ev.regtype)
-      end
-    end,
-  })
-end
+autocmd("TextYankPost", {
+  group = augroup("yank_to_clipboard"),
+  callback = function()
+    local ev = vim.v.event
+    if ev.operator == "y" and ev.regname == "" then
+      vim.fn.setreg("+", ev.regcontents, ev.regtype)
+    end
+  end,
+})
 
 autocmd("VimResized", {
   group = augroup("resize_splits"),

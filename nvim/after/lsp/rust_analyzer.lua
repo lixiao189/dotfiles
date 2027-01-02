@@ -12,7 +12,7 @@ return {
       procMacro = { enable = true },
       files = {
         exclude = { ".direnv", ".git", ".jj", "target" },
-        watcher = "client",
+        watcher = vim.fn.has("mac") == 1 and "client" or "server",
       },
     },
   },

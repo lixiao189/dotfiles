@@ -34,11 +34,9 @@ quick-terminal-position = top
 quick-terminal-autohide = true
 
 # Shell integration + SSH
-# ssh-env:     remote TERM falls back to xterm-256color and COLORTERM /
-#              TERM_PROGRAM are forwarded (remote sshd must Allow those).
-# ssh-terminfo: install Ghostty's terminfo on the remote with `tic` when
-#              missing, then keep TERM=xterm-ghostty. Needs `tic` remotely.
-#              Cache: `ghostty +ssh-cache`
-# sudo:        wrap sudo so the terminfo still resolves.
+# ssh-env: remote TERM falls back to xterm-256color and COLORTERM /
+#          TERM_PROGRAM are forwarded (remote sshd must Allow those).
+# sudo:    wrap sudo so the terminfo still resolves locally.
+# (ssh-terminfo omitted so remote `sudo`/`su` sessions don't fail on root's missing xterm-ghostty.)
 shell-integration = detect
-shell-integration-features = cursor,sudo,title,ssh-env,ssh-terminfo,path
+shell-integration-features = cursor,sudo,title,ssh-env,path

@@ -1,4 +1,11 @@
-local path = os.getenv("HOME") .. "/Library/Logs/mpv.log"
+local home = os.getenv("HOME") or ""
+local path
+if mp.get_property("platform") == "darwin" then
+    path = home .. "/Library/Logs/mpv.log"
+else
+    local state = os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")
+    path = state .. "/mpv.log"
+end
 
 mp.enable_messages("warn")
 mp.register_event("log-message", function(event)

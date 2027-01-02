@@ -40,7 +40,7 @@ mp.add_hook('on_load',10,function(hook)
         end
     end
     if not opts.enabled or not candidate(url) then return end
-    local tmp=mp.command_native({name='subprocess',args={'/usr/bin/mktemp','-d','/tmp/mpv-net.XXXXXXXX'},capture_stdout=true})
+    local tmp=mp.command_native({name='subprocess',args={'mktemp','-d','/tmp/mpv-net.XXXXXXXX'},capture_stdout=true})
     if not tmp or tmp.status~=0 then return end
     local s={dir=tmp.stdout:gsub('%s+$',''),source=url}
     session=s

@@ -142,9 +142,9 @@ return {
 
       local to_enable, to_install = {}, {}
       for name, server in pairs(opts.servers) do
-        if server.mason == false or executable(name) then
+        if executable(name) then
           to_enable[#to_enable + 1] = name
-        else
+        elseif server.mason ~= false then
           to_install[#to_install + 1] = name
         end
       end

@@ -18,8 +18,15 @@ SAVEHIST=100000
 setopt EXTENDED_HISTORY SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
 setopt HIST_REDUCE_BLANKS HIST_VERIFY HIST_FIND_NO_DUPS HIST_FCNTL_LOCK
 
+# Fallback PATH for non-login interactive shells (e.g. Linux desktop terminals, tmux, docker exec)
+typeset -U path PATH
+path=($HOME/.local/bin $path)
+
 # Editor & plugin settings
-export EDITOR=nvim VISUAL=nvim
+for _ed in nvim vim vi; do
+  (( $+commands[$_ed] )) && { export EDITOR=$_ed VISUAL=$_ed; break; }
+done
+unset _ed
 ZVM_INIT_MODE=sourcing            # initialise zsh-vi-mode immediately, no precmd hook
 ZSH_AUTOSUGGEST_STRATEGY=(history)
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
@@ -52,11 +59,24 @@ for _km in viins vicmd; do
   bindkey -M $_km '^[OB' down-line-or-beginning-search
 done
 unset _km
-
-(( $+commands[fzf] )) && source <(fzf --zsh)
+bindkey -M viins '^R' history-incremental-pattern-search-backward
+bindkey -M viins '^S' history-incremental-pattern-search-forward
 
 # Tools: zinit fetches the zoxide binary from GitHub releases; atload wires up zsh.
 # Upstream only publishes static-linked musl tarballs for Linux (works on both glibc and musl).
+# Drop `zi` and replace zoxide's fzf-backed completion with native zsh menu completion.
+_zoxide_init() {
+  eval "$(zoxide init zsh)"
+  unalias zi 2>/dev/null
+  unfunction __zoxide_zi __zoxide_z_complete 2>/dev/null
+  _zoxide_z_complete() {
+    local -a query dirs
+    query=(${words[2,-1]:#})
+    dirs=(${(f)"$(command zoxide query --list -- "${query[@]}" 2>/dev/null)"})
+    (( $#dirs )) && compadd -U -V zoxide -a dirs
+  }
+  compdef _zoxide_z_complete z
+}
 _zoxide_arch=$CPUTYPE
 case $_zoxide_arch in
   arm64)   _zoxide_arch=aarch64 ;;
@@ -71,10 +91,10 @@ case $OSTYPE in
   *)              _zoxide_bpick="" ;;
 esac
 if [[ -n $_zoxide_bpick ]]; then
-  zinit ice from"gh-r" as"command" bpick"$_zoxide_bpick" pick"zoxide" atload'eval "$(zoxide init zsh)"'
+  zinit ice from"gh-r" as"command" bpick"$_zoxide_bpick" pick"zoxide" atload'_zoxide_init'
   zinit light ajeetdsouza/zoxide
 elif (( $+commands[zoxide] )); then
-  eval "$(zoxide init zsh)"
+  _zoxide_init
 fi
 unset _zoxide_arch _zoxide_bpick
 

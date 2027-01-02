@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstrap a macOS machine from ~/.dotfiles. Safe to re-run.
+# Bootstrap a macOS or Linux machine from ~/.dotfiles. Safe to re-run.
 set -euo pipefail
 
 DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
@@ -29,24 +29,21 @@ install_packages() {
         fi
     fi
 
-    brew install git neovim ripgrep fd fzf lazygit tree-sitter \
+    brew install git neovim ripgrep fd lazygit tree-sitter \
         font-jetbrains-mono-nerd-font
     brew install --cask wezterm ghostty kitty squirrel-app font-sf-mono font-symbols-only-nerd-font
 }
 
-install_packages_if_darwin() {
-    [[ $(uname) == Darwin ]] || { echo "only macOS is supported" >&2; exit 1; }
-    install_packages
-}
-
 link_configs() {
     link "$DOTFILES/nvim"          ~/.config/nvim
-    link "$DOTFILES/ghostty"       ~/.config/ghostty
-    link "$DOTFILES/kitty"         ~/.config/kitty
-    link "$DOTFILES/mpv"           ~/.config/mpv
-    link "$DOTFILES/wezterm.lua"   ~/.wezterm.lua
     link "$DOTFILES/zsh/zshrc"     ~/.zshrc
     link "$DOTFILES/zsh/zprofile"  ~/.zprofile
+    if [[ $(uname) == Darwin ]]; then
+        link "$DOTFILES/ghostty"       ~/.config/ghostty
+        link "$DOTFILES/kitty"         ~/.config/kitty
+        link "$DOTFILES/mpv"           ~/.config/mpv
+        link "$DOTFILES/wezterm.lua"   ~/.wezterm.lua
+    fi
 }
 
 setup_rime() {
@@ -58,7 +55,11 @@ setup_rime() {
     link "$DOTFILES/rime/squirrel.custom.yaml" ~/Library/Rime/squirrel.custom.yaml
 }
 
-install_packages_if_darwin
+if [[ $(uname) == Darwin ]]; then
+    install_packages
+fi
 link_configs
-setup_rime
+if [[ $(uname) == Darwin ]]; then
+    setup_rime
+fi
 # zsh plugins (zinit) bootstrap themselves on first shell start.

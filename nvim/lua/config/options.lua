@@ -47,6 +47,18 @@ if vim.fn.has("mac") == 1 then
     copy = { ["+"] = copy, ["*"] = copy },
     paste = { ["+"] = paste, ["*"] = paste },
   }
+elseif vim.env.SSH_CONNECTION then
+  -- Over SSH, push yanks to the local terminal clipboard via OSC 52;
+  -- keep paste local to avoid terminal read-permission prompts.
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local function paste()
+    return { vim.fn.getreg('"', 1, true), vim.fn.getregtype('"') }
+  end
+  vim.g.clipboard = {
+    name = "osc52",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
 end
 opt.conceallevel = 0
 opt.confirm = true

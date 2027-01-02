@@ -21,8 +21,11 @@ autoload -Uz compinit
 
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'
-# macOS/BSD uses LSCOLORS; fall back to LS_COLORS so completion menus are colored.
-export LS_COLORS=${LS_COLORS:-'di=01;34:ln=01;36:so=01;35:ex=01;32:pi=40;33:bd=40;33;01:cd=40;33;01:su=37;41:sg=30;43:tw=30;42:ow=34;42:*.tar=01;31:*.gz=01;31:*.zip=01;31:*.jpg=35:*.png=35:*.mp4=35'}
+# Override distro LS_COLORS (e.g. Linux /etc/profile.d/colorls.sh 256-color defaults)
+# and match BSD LSCOLORS so macOS ls -G, Linux GNU ls, and zsh completion share the
+# terminal's 16-color theme. Machine-local overrides still win in ~/.zshrc.local.
+export LS_COLORS='di=34:ln=36:so=35:pi=33:ex=32:bd=33;40:cd=33;40:su=37;41:sg=30;43:tw=30;42:ow=34;42:*.tar=01;31:*.gz=01;31:*.zip=01;31:*.jpg=35:*.png=35:*.mp4=35'
+export LSCOLORS='exgxfxdxcxdadahbadacec'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' group-name ''
 zstyle ':completion:*' verbose yes
