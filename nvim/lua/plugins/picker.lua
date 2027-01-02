@@ -238,7 +238,14 @@ return {
           }),
           git_files = no_icons,
           oldfiles = no_icons,
-          buffers = vim.tbl_extend("force", no_icons, { sort_lastused = true, sort_mru = true }),
+          buffers = vim.tbl_extend("force", no_icons, {
+            sort_lastused = true,
+            sort_mru = true,
+            mappings = {
+              i = { ["<C-x>"] = actions.delete_buffer },
+              n = { ["<C-x>"] = actions.delete_buffer, dd = actions.delete_buffer },
+            },
+          }),
           live_grep = no_icons,
           grep_string = no_icons,
           git_status = {

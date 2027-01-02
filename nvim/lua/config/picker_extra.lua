@@ -24,6 +24,12 @@ local function all_buffers()
       }),
       sorter = conf.generic_sorter({}),
       previewer = conf.file_previewer({}),
+      attach_mappings = function(_, map)
+        local delete_buffer = require("telescope.actions").delete_buffer
+        map({ "i", "n" }, "<C-x>", delete_buffer)
+        map("n", "dd", delete_buffer)
+        return true
+      end,
     })
     :find()
 end
