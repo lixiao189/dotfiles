@@ -68,7 +68,7 @@ bindkey -M viins '^S' history-incremental-pattern-search-forward
 _zoxide_init() {
   eval "$(zoxide init zsh)"
   unalias zi 2>/dev/null
-  unfunction __zoxide_zi __zoxide_z_complete 2>/dev/null
+  unfunction zi __zoxide_zi __zoxide_z_complete 2>/dev/null
   _zoxide_z_complete() {
     local -a query dirs
     query=(${words[2,-1]:#})
