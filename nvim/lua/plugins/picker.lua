@@ -4,7 +4,7 @@ local util = require("config.util")
 ---@param opts? table|fun():table
 local function pick(name, opts)
   return function()
-    require("fzf-lua")[name](type(opts) == "function" and opts() or opts)
+    require("telescope.builtin")[name](type(opts) == "function" and opts() or vim.deepcopy(opts or {}))
   end
 end
 
@@ -18,188 +18,244 @@ local todo_keywords = { "TODO", "FIX", "FIXME", "BUG", "HACK", "WARN", "PERF", "
 ---@return fun():table
 local function todo(keywords)
   return function()
-    return { search = [[\b(]] .. table.concat(keywords, "|") .. [[):]], regex = true, cwd = util.root() }
+    return { search = [[\b(]] .. table.concat(keywords, "|") .. [[):]], use_regex = true, cwd = util.root() }
   end
 end
 
----@param mode "word"|"visual"
----@param opts? table|fun():table
-local function grep(mode, opts)
+local function visual_grep(scope)
   return function()
-    local fzf = require("fzf-lua")
-    local o = type(opts) == "function" and opts() or opts
-    if mode == "visual" then
-      fzf.grep_visual(o)
-    else
-      fzf.grep_cword(o)
+    local opts = scope and scope() or {}
+    local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+    vim.cmd.normal({ vim.keycode("<Esc>"), bang = true })
+    opts.search = table.concat(lines, "\n")
+    opts.additional_args = { "--multiline" }
+    require("telescope.builtin").grep_string(opts)
+  end
+end
+
+local extra = require("config.picker_extra")
+
+local function files_with(option)
+  return function(buf)
+    local state = require("telescope.actions.state")
+    local opts = { cwd = state.get_current_picker(buf).cwd, default_text = state.get_current_line(), [option] = true }
+    require("telescope.actions").close(buf)
+    require("telescope.builtin").find_files(opts)
+  end
+end
+
+local function selection_window()
+  if vim.bo.buftype == "" then
+    return 0
+  end
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.api.nvim_win_get_config(win).relative == "" and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" then
+      return win
     end
   end
-end
-
-local no_preview = { preview = { hidden = true } }
-
----@param selected string[]
----@param opts table
-local function append_to_qf(selected, opts)
-  local path = require("fzf-lua.path")
-  local items = {}
-  for _, entry in ipairs(selected) do
-    local file = path.entry_to_file(entry, opts)
-    local text = file.stripped and file.stripped:match(":%d+:%d?%d?%d?%d?:?(.*)$") or ""
-    items[#items + 1] = {
-      bufnr = file.bufnr,
-      filename = file.bufname or file.path or file.uri,
-      lnum = file.line or 1,
-      col = file.col or 1,
-      valid = 1,
-      text = text,
-    }
-  end
-  if #items == 0 then
-    return
-  end
-  vim.fn.setqflist({}, "a", { items = items })
-  local total = vim.fn.getqflist({ size = 0 }).size
-  vim.notify(("Quickfix: +%d (%d total)"):format(#items, total))
-end
-
----@param extra? table
----@return table
-local function file_picker(extra)
-  return vim.tbl_extend("force", {
-    cwd_header = false,
-    winopts = no_preview,
-  }, extra or {})
+  return 0
 end
 
 return {
   {
-    "ibhagwan/fzf-lua",
-    cmd = "FzfLua",
+    "nvim-telescope/telescope.nvim",
+    cmd = "Telescope",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "debugloop/telescope-undo.nvim",
+    },
     keys = {
       -- files
-      { "<leader><space>", pick("files", root), desc = "Find Files (Root Dir)" },
-      { "<leader>,", pick("buffers", { sort_lastused = true }), desc = "Buffers" },
+      { "<leader><space>", pick("find_files", root), desc = "Find Files (Root Dir)" },
+      { "<leader>,", pick("buffers"), desc = "Buffers" },
       { "<leader>/", pick("live_grep", root), desc = "Grep (Root Dir)" },
       { "<leader>:", pick("command_history"), desc = "Command History" },
-      { "<leader>fb", pick("buffers", { sort_lastused = true }), desc = "Buffers" },
+      { "<leader>fb", pick("buffers", { ignore_current_buffer = true }), desc = "Buffers" },
       {
         "<leader>fB",
-        pick("buffers", { sort_lastused = true, show_unlisted = true }),
+        extra.all_buffers,
         desc = "Buffers (all)",
       },
-      { "<leader>fc", pick("files", { cwd = vim.fn.stdpath("config") }), desc = "Find Config File" },
-      { "<leader>ff", pick("files", root), desc = "Find Files (Root Dir)" },
-      { "<leader>fF", pick("files"), desc = "Find Files (cwd)" },
+      { "<leader>fc", pick("find_files", { cwd = vim.fn.stdpath("config") }), desc = "Find Config File" },
+      { "<leader>ff", pick("find_files", root), desc = "Find Files (Root Dir)" },
+      { "<leader>fF", pick("find_files"), desc = "Find Files (cwd)" },
       { "<leader>fg", pick("git_files"), desc = "Find Files (git-files)" },
       { "<leader>fr", pick("oldfiles"), desc = "Recent" },
-      { "<leader>fR", pick("oldfiles", root), desc = "Recent (cwd)" },
+      { "<leader>fR", pick("oldfiles", { cwd_only = true }), desc = "Recent (cwd)" },
       -- search
       { "<leader>s/", pick("search_history"), desc = "Search History" },
       { '<leader>s"', pick("registers"), desc = "Registers" },
-      { "<leader>sa", pick("autocmds"), desc = "Autocmds" },
-      { "<leader>sb", pick("blines"), desc = "Buffer Lines" },
+      { "<leader>sa", pick("autocommands"), desc = "Autocmds" },
+      { "<leader>sb", pick("current_buffer_fuzzy_find"), desc = "Buffer Lines" },
       { "<leader>sc", pick("command_history"), desc = "Command History" },
       { "<leader>sC", pick("commands"), desc = "Commands" },
-      { "<leader>sd", pick("diagnostics_workspace"), desc = "Diagnostics" },
-      { "<leader>sD", pick("diagnostics_document"), desc = "Buffer Diagnostics" },
+      { "<leader>sd", pick("diagnostics"), desc = "Diagnostics" },
+      { "<leader>sD", pick("diagnostics", { bufnr = 0 }), desc = "Buffer Diagnostics" },
       { "<leader>sg", pick("live_grep", root), desc = "Grep (Root Dir)" },
       { "<leader>sG", pick("live_grep"), desc = "Grep (cwd)" },
-      { "<leader>sh", pick("helptags"), desc = "Help Pages" },
+      { "<leader>sh", pick("help_tags"), desc = "Help Pages" },
       { "<leader>sH", pick("highlights"), desc = "Highlights" },
-      { "<leader>sj", pick("jumps"), desc = "Jumps" },
+      { "<leader>sj", pick("jumplist"), desc = "Jumps" },
       { "<leader>sk", pick("keymaps"), desc = "Keymaps" },
       { "<leader>sl", pick("loclist"), desc = "Location List" },
       { "<leader>sm", pick("marks"), desc = "Marks" },
-      { "<leader>sM", pick("manpages"), desc = "Man Pages" },
+      { "<leader>sM", pick("man_pages"), desc = "Man Pages" },
       {
         "<leader>sp",
-        pick("files", { cwd = vim.fn.stdpath("data") .. "/lazy" }),
+        pick("find_files", { cwd = vim.fn.stdpath("data") .. "/lazy" }),
         desc = "Search Plugin Files",
       },
+      { "<leader>so", pick("vim_options"), desc = "Options" },
       { "<leader>sq", pick("quickfix"), desc = "Quickfix List" },
       { "<leader>sR", pick("resume"), desc = "Resume" },
-      { "<leader>st", pick("grep", todo(todo_keywords)), desc = "Todo" },
-      { "<leader>sT", pick("grep", todo({ "TODO", "FIX", "FIXME" })), desc = "Todo/Fix/Fixme" },
-      { "<leader>su", pick("undotree"), desc = "Undotree" },
-      { "<leader>sw", grep("word", root), mode = "n", desc = "Visual selection or word (Root Dir)" },
-      { "<leader>sw", grep("visual", root), mode = "x", desc = "Visual selection (Root Dir)" },
-      { "<leader>sW", grep("word"), mode = "n", desc = "Visual selection or word (cwd)" },
-      { "<leader>sW", grep("visual"), mode = "x", desc = "Visual selection (cwd)" },
+      { "<leader>st", pick("grep_string", todo(todo_keywords)), desc = "Todo" },
+      { "<leader>sT", pick("grep_string", todo({ "TODO", "FIX", "FIXME" })), desc = "Todo/Fix/Fixme" },
+      { "<leader>su", "<cmd>Telescope undo<cr>", desc = "Undotree" },
+      {
+        "<leader>sw",
+        pick("grep_string", function()
+          return { cwd = util.root(), word_match = "-w" }
+        end),
+        mode = "n",
+        desc = "Word (Root Dir)",
+      },
+      { "<leader>sw", visual_grep(root), mode = "x", desc = "Visual selection (Root Dir)" },
+      { "<leader>sW", pick("grep_string", { word_match = "-w" }), mode = "n", desc = "Word (cwd)" },
+      { "<leader>sW", visual_grep(), mode = "x", desc = "Visual selection (cwd)" },
       -- git pickers
-      { "<leader>gd", pick("git_hunks"), desc = "Git Diff (hunks)" },
-      { "<leader>gD", pick("git_diff", { ref = "origin" }), desc = "Git Diff (origin)" },
+      { "<leader>gd", extra.git_hunks, desc = "Git Diff (hunks)" },
+      { "<leader>gD", extra.git_origin, desc = "Git Diff (origin)" },
+      { "<leader>gc", pick("git_commits"), desc = "Commits" },
       { "<leader>gl", pick("git_commits", root), desc = "Git Log" },
       { "<leader>gL", pick("git_commits"), desc = "Git Log (cwd)" },
-      { "<leader>gb", pick("git_blame"), desc = "Git Blame" },
+      { "<leader>gb", extra.git_blame, desc = "Git Blame" },
       { "<leader>gf", pick("git_bcommits"), desc = "Git Current File History" },
       { "<leader>gs", pick("git_status"), desc = "Git Status" },
       { "<leader>gS", pick("git_stash"), desc = "Git Stash" },
       -- ui
-      { "<leader>uC", pick("colorschemes"), desc = "Colorschemes" },
+      { "<leader>uC", pick("colorscheme", { enable_preview = true }), desc = "Colorschemes" },
     },
-    opts = {
-      winopts = {
-        width = 0.80,
-        height = 0.70,
-        row = 0.5,
-        col = 0.5,
-        border = "rounded",
-        backdrop = 100,
-        treesitter = { enabled = false },
-        preview = {
-          layout = "flex",
-          flip_columns = 120,
-          horizontal = "right:55%",
-          vertical = "down:45%",
-          border = "rounded",
-          title = true,
-          scrollbar = false,
-          winopts = { number = false, relativenumber = false, signcolumn = "no" },
+    config = function()
+      local telescope = require("telescope")
+      local actions = require("telescope.actions")
+      local layout = require("telescope.actions.layout")
+      local mappings = {
+        ["<M-t>"] = function(buf)
+          require("trouble.sources.telescope").open(buf)
+        end,
+        ["<M-i>"] = files_with("no_ignore"),
+        ["<M-h>"] = files_with("hidden"),
+        ["<C-Down>"] = actions.cycle_history_next,
+        ["<C-Up>"] = actions.cycle_history_prev,
+        ["<C-/>"] = layout.toggle_preview,
+        ["<C-_>"] = layout.toggle_preview,
+        ["<C-q>"] = actions.send_to_qflist + actions.open_qflist,
+        ["<M-a>"] = function(buf)
+          local picker = require("telescope.actions.state").get_current_picker(buf)
+          if #picker:get_multi_selection() == 0 then
+            actions.toggle_selection(buf)
+          end
+          actions.add_selected_to_qflist(buf)
+        end,
+        ["<C-u>"] = actions.results_scrolling_up,
+        ["<C-d>"] = actions.results_scrolling_down,
+        ["<C-f>"] = actions.preview_scrolling_down,
+        ["<C-b>"] = actions.preview_scrolling_up,
+        ["<C-s>"] = actions.select_horizontal,
+        ["<C-v>"] = actions.select_vertical,
+        ["<C-t>"] = actions.select_tab,
+      }
+      local no_icons = { disable_devicons = true }
+      -- Avoid double borders when Neovim's global `winborder` is enabled (Telescope draws its own borders).
+      local saved_winborder
+      local winborder_group = vim.api.nvim_create_augroup("config_telescope_winborder", { clear = true })
+      vim.api.nvim_create_autocmd("User", {
+        group = winborder_group,
+        pattern = "TelescopeFindPre",
+        callback = function()
+          if not saved_winborder and vim.o.winborder ~= "" and vim.o.winborder ~= "none" then
+            saved_winborder = vim.o.winborder
+          end
+          vim.o.winborder = "none"
+        end,
+      })
+      vim.api.nvim_create_autocmd("FileType", {
+        group = winborder_group,
+        pattern = "TelescopePrompt",
+        callback = function(ev)
+          vim.api.nvim_create_autocmd({ "BufWinLeave", "BufWipeout" }, {
+            group = winborder_group,
+            buffer = ev.buf,
+            once = true,
+            callback = function()
+              if saved_winborder then
+                vim.o.winborder = saved_winborder
+                saved_winborder = nil
+              end
+            end,
+          })
+        end,
+      })
+      telescope.setup({
+        defaults = {
+          get_selection_window = selection_window,
+          border = true,
+          borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
+          results_title = false,
+          dynamic_preview_title = true,
+          prompt_prefix = "> ",
+          selection_caret = "  ",
+          multi_icon = "*",
+          sorting_strategy = "ascending",
+          layout_strategy = "horizontal",
+          layout_config = {
+            prompt_position = "top",
+            width = 0.88,
+            height = 0.82,
+            preview_width = 0.55,
+            preview_cutoff = 80,
+          },
+          preview = {
+            treesitter = false,
+            filesize_limit = util.bigfile.size / (1024 * 1024),
+            highlight_limit = util.bigfile.size / (1024 * 1024),
+          },
+          mappings = {
+            i = vim.tbl_extend("force", mappings, { ["<Esc>"] = actions.close }),
+            n = vim.tbl_extend("force", mappings, { q = actions.close }),
+          },
         },
-      },
-      fzf_colors = true,
-      fzf_opts = {
-        ["--prompt"] = "❯ ",
-        ["--pointer"] = "❯",
-        ["--marker"] = "✓",
-        ["--gutter"] = " ",
-        ["--info"] = "inline-right",
-        ["--no-separator"] = true,
-        ["--no-scrollbar"] = true,
-        ["--cycle"] = true,
-      },
-      keymap = {
-        fzf = {
-          true,
-          ["ctrl-/"] = "toggle-preview",
-          ["ctrl-q"] = "select-all+accept",
-          ["ctrl-u"] = "half-page-up",
-          ["ctrl-d"] = "half-page-down",
-          ["ctrl-f"] = "preview-page-down",
-          ["ctrl-b"] = "preview-page-up",
+        pickers = {
+          find_files = vim.tbl_extend("force", no_icons, {
+            hidden = true,
+            find_command = function()
+              if vim.fn.executable("rg") == 1 then
+                return { "rg", "--files", "--color", "never", "-g", "!.git", "-g", "!.jj" }
+              end
+              local fd = vim.fn.executable("fd") == 1 and "fd" or "fdfind"
+              return { fd, "--type", "f", "--type", "l", "--exclude", ".git", "--exclude", ".jj" }
+            end,
+          }),
+          git_files = no_icons,
+          oldfiles = no_icons,
+          buffers = vim.tbl_extend("force", no_icons, { sort_lastused = true, sort_mru = true }),
+          live_grep = no_icons,
+          grep_string = no_icons,
+          git_status = {
+            git_icons = {
+              added = "A",
+              changed = "M",
+              copied = "C",
+              deleted = "D",
+              renamed = "R",
+              unmerged = "U",
+              untracked = "?",
+            },
+          },
         },
-        builtin = {
-          true,
-          ["<C-/>"] = "toggle-preview",
-          ["<C-u>"] = "preview-page-up",
-          ["<C-d>"] = "preview-page-down",
-        },
-      },
-      actions = {
-        files = {
-          true,
-          ["alt-a"] = append_to_qf,
-        },
-      },
-      files = file_picker({ cwd_prompt = false }),
-      git = { files = file_picker({ cwd_prompt = false }) },
-      oldfiles = file_picker(),
-      buffers = { winopts = no_preview },
-      grep = { cwd_header = false, rg_glob = true },
-      lsp = {
-        code_actions = { previewer = vim.fn.executable("delta") == 1 and "codeaction_native" or nil },
-      },
-    },
+        extensions = { undo = { use_delta = vim.fn.executable("delta") == 1 } },
+      })
+      telescope.load_extension("undo")
+    end,
   },
 }

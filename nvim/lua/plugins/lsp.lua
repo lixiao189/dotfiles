@@ -80,7 +80,7 @@ return {
     opts = {
       library = {
         { path = "${3rd}/luv/library", words = { "vim%.uv" } },
-        { path = "fzf-lua", words = { "FzfLua" } },
+        { path = "telescope.nvim", words = { "telescope" } },
       },
     },
   },
@@ -158,8 +158,34 @@ return {
         ensure_installed(to_install, missing_tools)
       end
 
+      local group = vim.api.nvim_create_augroup("config_lsp_attach", { clear = true })
+      local function set_lsp_folds(win)
+        local opts = vim.wo[win][0]
+        if opts.foldexpr ~= vim.lsp.foldexpr then
+          opts.foldexpr = vim.lsp.foldexpr
+        end
+        if opts.foldmethod ~= "expr" then
+          opts.foldmethod = "expr"
+        end
+      end
+
+      -- LspAttach runs per buffer, but each window has its own fold settings.
+      vim.api.nvim_create_autocmd("BufWinEnter", {
+        group = group,
+        callback = function(ev)
+          if vim.bo[ev.buf].filetype == "bigfile" then
+            return
+          end
+          if #vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/foldingRange" }) > 0 then
+            for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+              set_lsp_folds(win)
+            end
+          end
+        end,
+      })
+
       vim.api.nvim_create_autocmd("LspAttach", {
-        group = vim.api.nvim_create_augroup("config_lsp_attach", { clear = true }),
+        group = group,
         callback = function(ev)
           local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
           local buf = ev.buf
@@ -171,23 +197,23 @@ return {
           end
 
           map("n", "gd", function()
-            require("fzf-lua").lsp_definitions()
+            require("telescope.builtin").lsp_definitions()
           end, "Goto Definition", "textDocument/definition")
           map("n", "gr", function()
-            require("fzf-lua").lsp_references()
+            require("telescope.builtin").lsp_references()
           end, "References", "textDocument/references")
           map("n", "gI", function()
-            require("fzf-lua").lsp_implementations()
+            require("telescope.builtin").lsp_implementations()
           end, "Goto Implementation", "textDocument/implementation")
           map("n", "gy", function()
-            require("fzf-lua").lsp_typedefs()
+            require("telescope.builtin").lsp_type_definitions()
           end, "Goto Type Definition", "textDocument/typeDefinition")
           map("n", "gD", vim.lsp.buf.declaration, "Goto Declaration", "textDocument/declaration")
           map("n", "gai", function()
-            require("fzf-lua").lsp_incoming_calls()
+            require("telescope.builtin").lsp_incoming_calls()
           end, "Calls Incoming", "callHierarchy/incomingCalls")
           map("n", "gao", function()
-            require("fzf-lua").lsp_outgoing_calls()
+            require("telescope.builtin").lsp_outgoing_calls()
           end, "Calls Outgoing", "callHierarchy/outgoingCalls")
           map("n", "gK", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp")
           map("i", "<C-k>", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp")
@@ -210,10 +236,10 @@ return {
             })
           end, "Organize Imports", "textDocument/codeAction")
           map("n", "<leader>ss", function()
-            require("fzf-lua").lsp_document_symbols()
+            require("telescope.builtin").lsp_document_symbols()
           end, "LSP Symbols", "textDocument/documentSymbol")
           map("n", "<leader>sS", function()
-            require("fzf-lua").lsp_workspace_symbols()
+            require("telescope.builtin").lsp_dynamic_workspace_symbols()
           end, "LSP Workspace Symbols", "workspace/symbol")
 
           if client.name == "clice" then
@@ -238,8 +264,7 @@ return {
 
           if vim.bo[buf].filetype ~= "bigfile" and client:supports_method("textDocument/foldingRange", buf) then
             for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-              vim.wo[win][0].foldmethod = "expr"
-              vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+              set_lsp_folds(win)
             end
           end
         end,

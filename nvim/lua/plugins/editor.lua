@@ -137,6 +137,15 @@ return {
     event = "VeryLazy",
     opts = {
       preset = "helix",
+      icons = {
+        mappings = false,
+        rules = false,
+        group = "",
+        separator = " ",
+        breadcrumb = ">",
+        keys = { NL = "<NL>" },
+      },
+      replace = { key = { { "<Space>", "Space" } } },
       delay = 300,
       win = { border = "rounded" },
       spec = {

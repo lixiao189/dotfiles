@@ -226,6 +226,15 @@ vim.api.nvim_create_autocmd("CompleteChanged", {
   end,
 })
 
+-- Telescope sets buftype after BufEnter, before FileType.
+vim.api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = "TelescopePrompt",
+  callback = function(ev)
+    vim.bo[ev.buf].autocomplete = false
+  end,
+})
+
 -- No completion in prompt/terminal buffers.
 vim.api.nvim_create_autocmd("BufEnter", {
   group = group,

@@ -1,13 +1,10 @@
 return {
   "Bekaboo/dropbar.nvim",
   lazy = false,
-  dependencies = {
-    { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
-  },
   config = function()
     require("dropbar").setup({
       bar = { update_debounce = 150 },
-      fzf = { prompt = "> " },
+      menu = { keymaps = { i = "/" } },
       icons = {
         enable = false,
         ui = {

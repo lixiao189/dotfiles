@@ -1,3 +1,5 @@
+local util = require("config.util")
+
 local function augroup(name)
   return vim.api.nvim_create_augroup("config_" .. name, { clear = true })
 end
@@ -14,15 +16,7 @@ vim.filetype.add({
         if path ~= vim.fs.normalize(vim.api.nvim_buf_get_name(buf)) then
           return
         end
-        local size = vim.fn.getfsize(path)
-        if size <= 0 then
-          return
-        end
-        if size > 5 * 1024 * 1024 then
-          return "bigfile"
-        end
-        local lines = vim.api.nvim_buf_line_count(buf)
-        if lines > 0 and (size - lines) / lines > 2000 then
+        if util.is_bigfile(path, buf) then
           return "bigfile"
         end
       end,

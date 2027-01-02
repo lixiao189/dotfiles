@@ -1,5 +1,30 @@
 local M = {}
 
+M.bigfile = {
+  size = 5 * 1024 * 1024,
+  line_length = 2000,
+}
+
+---@param path string
+---@param buf? integer
+---@return boolean
+function M.is_bigfile(path, buf)
+  local size = vim.fn.getfsize(path)
+  if size <= 0 then
+    return false
+  end
+  if size > M.bigfile.size then
+    return true
+  end
+  if buf and vim.api.nvim_buf_is_valid(buf) then
+    local lines = vim.api.nvim_buf_line_count(buf)
+    if lines > 0 and (size - lines) / lines > M.bigfile.line_length then
+      return true
+    end
+  end
+  return false
+end
+
 -- Nearest ancestor of the buffer holding one of these is the project root.
 -- `.git` first: a VCS checkout wins over the project files inside it.
 M.root_markers = {

@@ -5,8 +5,25 @@ return {
     priority = 1000,
     config = function()
       local function apply_macos_tweaks()
-        for _, group in ipairs({ "WinSeparator", "FloatBorder", "PmenuBorder" }) do
+        for _, group in ipairs({
+          "WinSeparator",
+          "FloatBorder",
+          "PmenuBorder",
+          "TelescopeBorder",
+          "TelescopePromptBorder",
+          "TelescopeResultsBorder",
+          "TelescopePreviewBorder",
+          "TelescopePromptCounter",
+        }) do
           vim.api.nvim_set_hl(0, group, { link = "LineNr" })
+        end
+        for _, group in ipairs({
+          "TelescopeTitle",
+          "TelescopePromptTitle",
+          "TelescopeResultsTitle",
+          "TelescopePreviewTitle",
+        }) do
+          vim.api.nvim_set_hl(0, group, { link = "Comment" })
         end
         -- Replace xcode's solid blue MatchParen fill so the cursor stays visible on brackets.
         if vim.o.background == "light" then
@@ -49,24 +66,18 @@ return {
         "PmenuBorder",
         "PmenuSbar",
         "WinSeparator",
-        "FzfLuaNormal",
-        "FzfLuaBorder",
-        "FzfLuaTitle",
-        "FzfLuaPreviewNormal",
-        "FzfLuaPreviewBorder",
-        "FzfLuaPreviewTitle",
-        "FzfLuaFzfNormal",
-        "FzfLuaFzfBorder",
-        "FzfLuaFzfGutter",
-        "FzfLuaFzfHeader",
-        "FzfLuaFzfInfo",
-        "FzfLuaFzfPrompt",
-        "FzfLuaFzfQuery",
-        "FzfLuaFzfPointer",
-        "FzfLuaFzfMarker",
-        "FzfLuaFzfSpinner",
-        "FzfLuaFzfScrollbar",
-        "FzfLuaFzfSeparator",
+        "TelescopeNormal",
+        "TelescopeBorder",
+        "TelescopePromptBorder",
+        "TelescopeResultsBorder",
+        "TelescopePreviewBorder",
+        "TelescopeTitle",
+        "TelescopePromptTitle",
+        "TelescopeResultsTitle",
+        "TelescopePreviewTitle",
+        "TelescopePromptNormal",
+        "TelescopeResultsNormal",
+        "TelescopePreviewNormal",
       },
       exclude_groups = { "CursorLine" },
     },
