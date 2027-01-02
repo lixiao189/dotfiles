@@ -12,6 +12,7 @@ M.root_markers = {
   "Makefile",
   "compile_commands.json",
   "compile_flags.txt",
+  "clice.toml",
   ".clangd",
   "go.mod",
   "lua",

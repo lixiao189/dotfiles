@@ -106,7 +106,7 @@ return {
       ---@type table<string, {mason?: boolean}>
       servers = {
         bashls = {},
-        clangd = {},
+        clice = {},
         gopls = {},
         jsonls = {},
         lua_ls = {},
@@ -216,8 +216,8 @@ return {
             require("fzf-lua").lsp_workspace_symbols()
           end, "LSP Workspace Symbols", "workspace/symbol")
 
-          if client.name == "clangd" then
-            map("n", "<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", "Switch Source/Header (C/C++)")
+          if client.name == "clice" then
+            map("n", "<leader>ch", "<cmd>LspCliceSwitchSourceHeader<cr>", "Switch Source/Header (C/C++)")
           end
 
           if client:supports_method("textDocument/linkedEditingRange", buf) then

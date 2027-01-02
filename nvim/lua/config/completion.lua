@@ -17,6 +17,14 @@ local completion_timer = assert(vim.uv.new_timer())
 local completion_generation = 0
 ---@type table<integer, table<string, boolean>>
 local completion_triggers = {}
+---@type table<string, boolean>
+local keyword_chars = {}
+do
+  local chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+  for i = 1, #chars do
+    keyword_chars[chars:sub(i, i)] = true
+  end
+end
 local last_pos ---@type { buf: integer, row: integer, col: integer }?
 local inserted_char = false
 local suppressed_done = false
@@ -237,19 +245,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
     if not client:supports_method("textDocument/completion", buf) or vim.bo[buf].filetype == "bigfile" then
       return
     end
-    -- Also trigger on keyword chars, so the menu opens while typing identifiers.
+    -- Keep only the server's own triggerCharacters; identifier chars trigger via Invoked.
     local provider = client.server_capabilities.completionProvider
-    local triggers = provider.triggerCharacters or {}
-    local chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
-    for i = 1, #chars do
-      local char = chars:sub(i, i)
-      if not vim.tbl_contains(triggers, char) then
-        triggers[#triggers + 1] = char
-      end
-    end
-    provider.triggerCharacters = triggers
     local buf_triggers = completion_triggers[buf] or {}
-    for _, char in ipairs(triggers) do
+    for _, char in ipairs(provider.triggerCharacters or {}) do
       buf_triggers[char] = true
     end
     completion_triggers[buf] = buf_triggers
@@ -320,6 +319,8 @@ vim.api.nvim_create_autocmd("InsertCharPre", {
       schedule_completion(ev.buf, { triggerKind = trigger_kind.TriggerForIncompleteCompletions })
     elseif triggers[vim.v.char] then
       schedule_completion(ev.buf, { triggerKind = trigger_kind.TriggerCharacter, triggerCharacter = vim.v.char })
+    elseif keyword_chars[vim.v.char] then
+      schedule_completion(ev.buf, { triggerKind = trigger_kind.Invoked })
     end
   end,
 })
@@ -359,7 +360,7 @@ vim.api.nvim_create_autocmd("TextChangedI", {
       return
     end
     local char = vim.api.nvim_get_current_line():sub(col, col)
-    if triggers[char] then
+    if triggers[char] or keyword_chars[char] then
       dismissed = false
       schedule_completion(ev.buf, { triggerKind = vim.lsp.protocol.CompletionTriggerKind.Invoked })
     end

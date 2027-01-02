@@ -54,7 +54,7 @@ return {
     formatters = {
       ["tex-fmt"] = { append_args = { "--nowrap", "--format-tables", "--format-math" } },
     },
-    -- C/C++ has no formatter here: `lsp_format = "fallback"` hands it to clangd,
+    -- C/C++ has no formatter here: `lsp_format = "fallback"` hands it to clice,
     -- which honors a project `.clang-format` or its own preset (LLVM).
     format_on_save = function(buf)
       if util.autoformat_enabled(buf) then
